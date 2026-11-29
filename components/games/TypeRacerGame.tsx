@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameProps } from "./game-props";
 
 /**
- * TYPE_RACER.EXE — a vintage typing tutor. Type eight words in 45 seconds
- * with 80% accuracy. Physical keyboard on desktop, on-screen input on
- * mobile; correct letters invert, wrong flashes are counted.
+ * TYPE_RACER.EXE — type eight words in 45 seconds, 80% accuracy.
+ * Works with a physical keyboard (global keydown) and with the mobile
+ * on-screen keyboard (a hidden input keeps the IME honest).
  */
 
 const WORDS = [
@@ -26,8 +26,6 @@ const TIME_LIMIT = 45;
 const WORDS_NEEDED = 8;
 const ACCURACY_NEEDED = 0.8;
 
-const KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
-
 type Phase = "ready" | "running" | "won" | "lost";
 
 export function TypeRacerGame({ onComplete }: GameProps) {
@@ -37,13 +35,13 @@ export function TypeRacerGame({ onComplete }: GameProps) {
   const [correct, setCorrect] = useState(0);
   const [incorrect, setIncorrect] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(TIME_LIMIT);
-  const [wrongFlash, setWrongFlash] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const word = WORDS[wordIndex] ?? "";
   const total = correct + incorrect;
   const accuracy = total === 0 ? 1 : correct / total;
 
+  // One interval for the countdown; cleared on unmount and phase change.
   useEffect(() => {
     if (phase !== "running") return;
     const id = window.setInterval(() => {
@@ -98,7 +96,6 @@ export function TypeRacerGame({ onComplete }: GameProps) {
       } else {
         const nextIncorrect = incorrect + 1;
         setIncorrect(nextIncorrect);
-        setWrongFlash((n) => n + 1);
         const nextTotal = total + 1;
         const nextAccuracy = correct / nextTotal;
         if (nextTotal >= 5 && nextAccuracy < ACCURACY_NEEDED) setPhase("lost");
@@ -107,6 +104,8 @@ export function TypeRacerGame({ onComplete }: GameProps) {
     [phase, word, typed, wordIndex, correct, incorrect, total],
   );
 
+  // Physical keyboard path: capture keys globally so no focus juggling is
+  // needed on desktop, but never while a field elsewhere is being typed in.
   useEffect(() => {
     if (phase !== "running") return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -142,60 +141,30 @@ export function TypeRacerGame({ onComplete }: GameProps) {
           : "";
 
   return (
-    <div className="game-body tr-body">
+    <div className="game-body">
       <p className="game-instructions">
-        Type each word as it appears. Eight words, 45 seconds, 80% accuracy.
+        The forwarding table is a command line now. Type each word as it
+        appears, then it moves on. Eight words, 45 seconds, 80% accuracy.
       </p>
 
-      <div className="tr-hud" role="status" aria-live="polite">
-        <span className="tr-hud-item">
-          {phase === "running"
-            ? `WORD ${Math.min(wordIndex + 1, WORDS_NEEDED)}/${WORDS_NEEDED}`
-            : `${WORDS_NEEDED} WORDS`}
-        </span>
-        <span className="tr-hud-item tr-hud-time">{secondsLeft}s</span>
-        <span className="tr-hud-item">ACC {Math.round(accuracy * 100)}%</span>
-        <span className="tr-hud-item tr-progress" aria-label={`Progress ${Math.min(wordIndex, WORDS_NEEDED)} of ${WORDS_NEEDED}`}>
-          {Array.from({ length: WORDS_NEEDED }, (_, i) => (
-            <span key={i} className={i < wordIndex ? "tr-dot is-done" : "tr-dot"} />
-          ))}
-        </span>
-      </div>
+      <p
+        className={`game-status${phase === "lost" ? " game-error" : ""}`}
+        role="status"
+        aria-live="polite"
+      >
+        {phase === "running"
+          ? `${Math.min(wordIndex + 1, WORDS_NEEDED)}/${WORDS_NEEDED} WORDS · ${secondsLeft}s LEFT · ACCURACY ${Math.round(accuracy * 100)}%`
+          : status}
+      </p>
 
       {phase === "running" && (
         <>
-          <p
-            className={`tr-word${wrongFlash ? " tr-word-shake" : ""}`}
-            key={wrongFlash}
-            aria-label={`Current word: ${word}`}
-          >
+          <p className="tr-word" aria-label={`Current word: ${word}`}>
             <span className="tr-done" aria-hidden="true">
               {word.slice(0, typed.length)}
             </span>
             <span aria-hidden="true">{word.slice(typed.length)}</span>
           </p>
-
-          <div className="tr-keyboard" aria-hidden="true">
-            {KEY_ROWS.map((row, ri) => (
-              <div className="tr-keyrow" key={ri}>
-                {row.split("").map((k) => {
-                  const idx = typed.length;
-                  const expected = word[idx];
-                  const isNext = expected === k;
-                  const isDone = typed[idx - 1] === k;
-                  return (
-                    <span
-                      key={k}
-                      className={`tr-key${isNext ? " is-next" : ""}${isDone ? " is-done" : ""}`}
-                    >
-                      {k}
-                    </span>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-
           {/* Mobile path: a real input so the on-screen keyboard works. */}
           <input
             ref={inputRef}
@@ -209,12 +178,14 @@ export function TypeRacerGame({ onComplete }: GameProps) {
             value={typed}
             onChange={(e) => {
               const value = e.target.value;
+              const expected = word[typed.length];
               const last = value[value.length - 1];
               if (!last) {
                 setTyped(value.length === 0 ? "" : typed);
                 return;
               }
               if (value.length > typed.length) handleChar(last);
+              else if (expected) setTyped(value);
             }}
           />
           <p className="ah-dim">
@@ -232,14 +203,11 @@ export function TypeRacerGame({ onComplete }: GameProps) {
       )}
 
       {(phase === "won" || phase === "lost") && (
-        <>
-          <p className={`game-status${phase === "lost" ? " game-error" : ""}`}>{status}</p>
-          <div className="game-actions">
-            <button type="button" className="ah-btn" onClick={start}>
-              [ TRY AGAIN ]
-            </button>
-          </div>
-        </>
+        <div className="game-actions">
+          <button type="button" className="ah-btn" onClick={start}>
+            [ TRY AGAIN ]
+          </button>
+        </div>
       )}
     </div>
   );
