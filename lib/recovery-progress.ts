@@ -25,11 +25,13 @@ export function isProgress(value: unknown): value is RecoveryProgress {
   );
 }
 
-/** Marks one game complete. Completion is sticky: it can only be set true. */
+/** Marks one game complete. Completion is sticky: returns the SAME object
+ *  when the game is already complete, so callers can detect a no-op. */
 export function markComplete(
   progress: RecoveryProgress,
   id: GameId,
 ): RecoveryProgress {
+  if (progress[id]) return progress;
   return { ...progress, [id]: true };
 }
 

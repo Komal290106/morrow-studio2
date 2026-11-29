@@ -58,15 +58,20 @@ function emit() {
   for (const listener of listeners) listener();
 }
 
-/** Completion is sticky: markComplete can only ever set flags to true. */
+/** Completion is sticky and idempotent: marking an already-completed game
+ *  writes nothing, creates no new snapshot and emits nothing. */
 function complete(id: GameId) {
-  const next = markComplete(getSnapshot(), id);
+  const current = getSnapshot();
+  if (current[id]) return;
+  const next = markComplete(current, id);
+  if (next === current) return;
+  const raw = JSON.stringify(next);
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(STORAGE_KEY, raw);
   } catch {
     /* private mode / quota: progress just won't persist */
   }
-  cache = { raw: JSON.stringify(next), value: next };
+  cache = { raw, value: next };
   emit();
 }
 
