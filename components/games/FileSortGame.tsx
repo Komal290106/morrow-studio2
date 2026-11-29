@@ -3,27 +3,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameProps } from "./game-props";
 import { dragNotSupported } from "./game-props";
+import { DESKTOP_ICONS, type DesktopIconName } from "@/components/os/PixelIcons";
 
 /**
- * FILE_SORT.EXE — sort six files into the right folders. Drag-and-drop on
- * pointer devices; select-then-assign for touch and keyboard users.
+ * FILE_SORT.EXE — a retro file manager. Sort six files into the right
+ * folders by drag-and-drop, or tap/select for touch and keyboard users.
  */
+
+type FileKind = "image" | "html" | "text" | "pdf";
 
 interface LooseFile {
   name: string;
   target: string;
+  kind: FileKind;
+  size: string;
+  date: string;
 }
 
 const FILES: LooseFile[] = [
-  { name: "logo-final.bmp", target: "/studio" },
-  { name: "portfolio.htm", target: "/work" },
-  { name: "type-test.gif", target: "/experiments" },
-  { name: "diary.txt", target: "/journal" },
-  { name: "contact.htm", target: "/contact" },
-  { name: "identity-guide.pdf", target: "/studio" },
+  { name: "logo-final.bmp", target: "/studio", kind: "image", size: "38 KB", date: "07-12-03" },
+  { name: "portfolio.htm", target: "/work", kind: "html", size: "12 KB", date: "30-11-03" },
+  { name: "type-test.gif", target: "/experiments", kind: "image", size: "24 KB", date: "02-12-03" },
+  { name: "diary.txt", target: "/journal", kind: "text", size: "3 KB", date: "08-12-03" },
+  { name: "contact.htm", target: "/contact", kind: "html", size: "5 KB", date: "30-11-03" },
+  { name: "identity-guide.pdf", target: "/studio", kind: "pdf", size: "112 KB", date: "01-12-03" },
 ];
 
 const FOLDERS = ["/studio", "/work", "/experiments", "/journal", "/contact"];
+
+const KIND_ICON: Record<FileKind, DesktopIconName> = {
+  image: "image",
+  html: "html",
+  text: "file",
+  pdf: "pdf",
+};
+
+function fileTypeIcon(kind: FileKind) {
+  const Icon = DESKTOP_ICONS[KIND_ICON[kind]];
+  return <Icon className="fs-art" />;
+}
 
 export function FileSortGame({ onComplete }: GameProps) {
   const [unsorted, setUnsorted] = useState<LooseFile[]>(FILES);
@@ -88,8 +106,8 @@ export function FileSortGame({ onComplete }: GameProps) {
   return (
     <div className="game-body">
       <p className="game-instructions">
-        Six files lost their home in the move. Drag each one into the folder it
-        belongs to &mdash; or tap a file, then tap a folder.
+        Drag each file onto the folder it belongs to — or select a file, then a
+        folder.
       </p>
 
       <p className="game-status" role="status" aria-live="polite">
@@ -105,8 +123,7 @@ export function FileSortGame({ onComplete }: GameProps) {
 
       {!done && (
         <>
-          <h3 className="game-sub">UNSORTED FILES</h3>
-          <ul className="fs-filelist">
+          <ul className="fs-filelist" aria-label="Unsorted files">
             {unsorted.map((f) => (
               <li key={f.name}>
                 <button
@@ -122,21 +139,23 @@ export function FileSortGame({ onComplete }: GameProps) {
                     setError(null);
                   }}
                   aria-pressed={selected === f.name}
-                  aria-label={`Select ${f.name} for sorting`}
+                  aria-label={`Select ${f.name}, ${f.size}, last modified ${f.date}`}
                 >
-                  {f.name}
+                  {fileTypeIcon(f.kind)}
+                  <span className="fs-file-name">{f.name}</span>
+                  <span className="fs-file-size">{f.size}</span>
+                  <span className="fs-file-date">{f.date}</span>
                 </button>
               </li>
             ))}
           </ul>
 
-          <h3 className="game-sub">DESTINATION FOLDERS</h3>
-          <ul className="fs-folders">
+          <ul className="fs-folders" aria-label="Destination folders">
             {FOLDERS.map((folder) => (
               <li key={folder}>
                 <button
                   type="button"
-                  className="fs-folder"
+                  className={`fs-folder${selected ? " is-armed" : ""}`}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => onDrop(e, folder)}
                   onClick={() => {
@@ -145,6 +164,10 @@ export function FileSortGame({ onComplete }: GameProps) {
                   }}
                   aria-label={`Move the selected file to ${folder}`}
                 >
+                  {(() => {
+                    const Icon = DESKTOP_ICONS.folder;
+                    return <Icon className="fs-art" />;
+                  })()}
                   {folder}
                 </button>
               </li>
@@ -158,6 +181,10 @@ export function FileSortGame({ onComplete }: GameProps) {
           {FOLDERS.map((folder) => (
             <li key={folder}>
               <span className="fs-folder is-filled" aria-hidden="true">
+                {(() => {
+                  const Icon = DESKTOP_ICONS.folder;
+                  return <Icon className="fs-art" />;
+                })()}
                 {folder}
                 {Object.entries(placed)
                   .filter(([, f]) => f === folder)

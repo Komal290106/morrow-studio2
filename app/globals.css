@@ -1829,6 +1829,547 @@ button.ah-row:hover {
   outline-offset: 2px;
 }
 
+/* ==========================================================================
+   MORROW OS 93  (desktop shell)
+   ========================================================================== */
+.os-desktop {
+  position: relative;
+  min-height: min(72vh, 640px);
+  padding: 0.5rem;
+  font-family: var(--font-vt323), ui-monospace, monospace;
+  color: var(--amber-phosphor);
+  background-color: #14140f;
+  background-image:
+    radial-gradient(rgba(255, 207, 123, 0.16) 1px, transparent 1.2px),
+    radial-gradient(rgba(157, 255, 122, 0.1) 1px, transparent 1.2px),
+    linear-gradient(rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.2) 2px 4px);
+  background-size: 6px 6px, 6px 6px, 100% 4px;
+  overflow: hidden;
+}
+
+.os-errline {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  color: var(--secondary-amber);
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+
+.os-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  max-width: 26rem;
+}
+
+.os-desk-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 7.2rem;
+  min-height: 5.6rem;
+  padding: 0.4rem 0.2rem;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.05;
+  color: inherit;
+  text-shadow: 0 0 6px rgba(255, 190, 90, 0.35);
+  background: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.os-desk-icon:hover,
+.os-desk-icon.is-selected {
+  border-color: var(--secondary-amber);
+  background: rgba(255, 207, 123, 0.1);
+}
+
+.os-desk-icon-art,
+.os-file-art,
+.os-bar-art {
+  width: 40px;
+  height: 40px;
+}
+
+.os-bar-art {
+  width: 22px;
+  height: 22px;
+}
+
+.os-desk-icon-label {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.os-desk-icon-meta {
+  font-size: 0.8rem;
+  color: var(--secondary-amber);
+}
+
+/* Windows */
+.os-window {
+  position: absolute;
+  z-index: 5;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 2px 2px 0 var(--paper-hi),
+    inset -2px -2px 0 var(--paper-lo),
+    7px 7px 0 rgba(0, 0, 0, 0.55);
+  font-family: var(--font-courier), "Courier New", ui-monospace, monospace;
+  font-size: 1rem;
+}
+
+.os-window--top {
+  z-index: 25;
+}
+
+.os-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--ink);
+  color: var(--amber-phosphor);
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.3rem;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.4rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.os-window-bar:active {
+  cursor: grabbing;
+}
+
+.os-window-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.os-window-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.os-window-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--amber-phosphor);
+  cursor: pointer;
+}
+
+.os-window-btn:hover {
+  background: var(--amber-phosphor);
+}
+
+.os-window-body {
+  max-height: min(60vh, 460px);
+  overflow: auto;
+  padding: 0.85rem;
+}
+
+/* Taskbar */
+.os-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.os-start,
+.os-task {
+  font: inherit;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 var(--paper-hi), inset -1px -1px 0 var(--paper-lo);
+  padding: 0 0.7rem;
+  min-height: 34px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.os-start:hover,
+.os-task:hover {
+  background: var(--amber-phosphor);
+}
+
+.os-task.is-active {
+  background: var(--ink);
+  color: var(--amber-phosphor);
+}
+
+.os-tasks {
+  display: flex;
+  gap: 0.3rem;
+  flex: 1;
+  overflow-x: auto;
+}
+
+.os-clock {
+  margin-left: auto;
+  flex: none;
+  letter-spacing: 0.06em;
+}
+
+.os-date {
+  flex: none;
+  color: #4b483e;
+  letter-spacing: 0.05em;
+}
+
+.os-startmenu {
+  position: absolute;
+  left: 0.3rem;
+  bottom: 3.2rem;
+  z-index: 30;
+  min-width: 12rem;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.os-startitem {
+  font: inherit;
+  text-align: left;
+  padding: 0.5rem 0.9rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.os-startitem:hover {
+  background: var(--ink);
+  color: var(--amber-phosphor);
+}
+
+/* Toast + floppy save */
+.os-toast {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 3.4rem;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+  padding: 0.35rem 0.8rem;
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.15rem;
+}
+
+.os-toast-floppy {
+  width: 22px;
+  height: 22px;
+  animation: os-floppy-in 0.35s steps(3, end) both;
+}
+
+@keyframes os-floppy-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.os-floppy-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--readable-green);
+}
+
+.os-floppy-spin {
+  width: 20px;
+  height: 20px;
+  animation: os-floppy-blink 0.8s steps(2, end) infinite;
+}
+
+@keyframes os-floppy-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Boot + screensaver */
+.os-boot {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: #0a0a08;
+  color: var(--secondary-amber);
+  font-family: var(--font-vt323), monospace;
+  padding: 1.25rem;
+  overflow: hidden;
+}
+
+.os-boot p {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.os-boot-cursor::after {
+  content: "█";
+  animation: ah-blink 1s steps(1, end) infinite;
+}
+
+.os-boot-skip {
+  margin-top: 1.25rem !important;
+  font-size: 0.9rem !important;
+}
+
+.os-screensaver {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  background: #060605;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.5rem;
+  cursor: none;
+}
+
+.os-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--amber-phosphor);
+  animation: os-twinkle 2.4s steps(2, end) infinite;
+}
+
+@keyframes os-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.os-screensaver-text {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  letter-spacing: 0.14em;
+  color: var(--readable-green);
+  text-shadow: 0 0 14px rgba(157, 255, 122, 0.5);
+}
+
+.os-screensaver-sub {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+}
+
+/* System dialog */
+.os-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  background: rgba(10, 10, 8, 0.7);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.os-dialog {
+  width: min(24rem, 100%);
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.55);
+  font-family: var(--font-courier), "Courier New", ui-monospace, monospace;
+  font-size: 1rem;
+}
+
+.os-dialog-bar {
+  background: var(--ink);
+  color: var(--amber-phosphor);
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.6rem;
+}
+
+.os-dialog-body {
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.os-dialog-msg {
+  margin: 0 0 0.5rem;
+}
+
+.os-dialog-detail {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.os-dialog-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  margin-top: 0.9rem;
+}
+
+.os-btn {
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.2rem;
+  min-height: 40px;
+  padding: 0.2rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 var(--paper-hi), inset -2px -2px 0 var(--paper-lo);
+  cursor: pointer;
+}
+
+.os-btn:hover {
+  background: var(--amber-phosphor);
+}
+
+.os-btn--primary {
+  background: var(--ink);
+  color: var(--amber-phosphor);
+}
+
+.os-btn--primary:hover {
+  background: var(--amber-phosphor);
+  color: var(--ink);
+}
+
+/* File lists and story files */
+.os-filelist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.os-filerow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.os-filerow:hover {
+  background: rgba(26, 26, 22, 0.08);
+}
+
+.os-file-art {
+  width: 26px;
+  height: 26px;
+}
+
+.os-file-name {
+  overflow-wrap: anywhere;
+}
+
+.os-file-meta {
+  color: #4b483e;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.os-file-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}
+
+.os-story summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  list-style: none;
+}
+
+.os-story summary::-webkit-details-marker {
+  display: none;
+}
+
+.os-story summary:hover {
+  background: rgba(26, 26, 22, 0.08);
+}
+
+.os-story[open] summary {
+  background: var(--ink);
+  color: var(--amber-phosphor);
+}
+
+.os-story-text {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--paper-hi);
+  border: 2px dashed var(--paper-lo);
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+/* Games grid inside Games folder */
+.os-gamegrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .os-icons {
+    max-width: none;
+  }
+  .os-desk-icon {
+    width: 6.1rem;
+    min-height: 5rem;
+  }
+  .os-date {
+    display: none;
+  }
+  .os-window-body {
+    max-height: 52vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-toast-floppy,
+  .os-floppy-spin,
+  .os-star {
+    animation: none;
+  }
+}
+
 /* Reduced motion: no scanline sweep, no power-on flash, no blinking,
    static cursor, no transitions. */
 @media (prefers-reduced-motion: reduce) {
