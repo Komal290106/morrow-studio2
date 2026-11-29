@@ -7,12 +7,19 @@ export default function HomePage() {
       <Window title="C:\MORROW\INDEX.HTM">
         <p className="eyebrow">Welcome · independent creative studio</p>
         <h1 className="page-title page-title--pitch">
-          Morrow Studio makes identities, editorial work and small digital experiments for{" "}
-          <span className="hl">people with something to say.</span>
+          Morrow Studio is an independent creative practice.{" "}
+          <span className="hl">
+            We build identities, shape visual stories and experiment with the
+            spaces where design and technology meet.
+          </span>
         </h1>
         <p className="lede">
-          We are an independent creative studio working across visual identity, branding,
-          editorial design and digital experiments. Small team, sharp pencils, long lunches.
+          Branding, visual identity, editorial design and digital experiments
+          &mdash; made by a small team in a room full of type specimens. Have a
+          look at <Link href="/work">the work</Link>, wander through the{" "}
+          <Link href="/experiments">experiments</Link>, read the{" "}
+          <Link href="/journal">journal</Link>, or{" "}
+          <Link href="/contact">say hello</Link>.
         </p>
         <div className="btn-row">
           <Link href="/work" className="btn95 btn95--primary">

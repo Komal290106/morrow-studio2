@@ -1,0 +1,214 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { GameProps } from "./game-props";
+
+/**
+ * TYPE_RACER.EXE — type eight words in 45 seconds, 80% accuracy.
+ * Works with a physical keyboard (global keydown) and with the mobile
+ * on-screen keyboard (a hidden input keeps the IME honest).
+ */
+
+const WORDS = [
+  "MIGRATION",
+  "DIRECTORY",
+  "FORWARD",
+  "RECOVERY",
+  "MORROW",
+  "REDIRECT",
+  "ARCHIVE",
+  "SYSTEM",
+  "RESTORE",
+  "AFTERHOURS",
+];
+
+const TIME_LIMIT = 45;
+const WORDS_NEEDED = 8;
+const ACCURACY_NEEDED = 0.8;
+
+type Phase = "ready" | "running" | "won" | "lost";
+
+export function TypeRacerGame({ onComplete }: GameProps) {
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [wordIndex, setWordIndex] = useState(0);
+  const [typed, setTyped] = useState("");
+  const [correct, setCorrect] = useState(0);
+  const [incorrect, setIncorrect] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(TIME_LIMIT);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const word = WORDS[wordIndex] ?? "";
+  const total = correct + incorrect;
+  const accuracy = total === 0 ? 1 : correct / total;
+
+  // One interval for the countdown; cleared on unmount and phase change.
+  useEffect(() => {
+    if (phase !== "running") return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          window.clearInterval(id);
+          setPhase("lost");
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
+  const reset = useCallback(() => {
+    setPhase("ready");
+    setWordIndex(0);
+    setTyped("");
+    setCorrect(0);
+    setIncorrect(0);
+    setSecondsLeft(TIME_LIMIT);
+  }, []);
+
+  const start = useCallback(() => {
+    reset();
+    setPhase("running");
+    window.setTimeout(() => inputRef.current?.focus(), 0);
+  }, [reset]);
+
+  useEffect(() => {
+    if (phase === "won") onComplete();
+  }, [phase, onComplete]);
+
+  const handleChar = useCallback(
+    (ch: string) => {
+      if (phase !== "running") return;
+      if (ch === " " || ch === "Enter") return;
+      const expected = word[typed.length];
+      if (!expected) return;
+      if (ch.toUpperCase() === expected) {
+        const nextCorrect = correct + 1;
+        setCorrect(nextCorrect);
+        const nextTyped = typed + ch;
+        setTyped(nextTyped);
+        if (nextTyped.length === word.length) {
+          const nextIndex = wordIndex + 1;
+          setWordIndex(nextIndex);
+          setTyped("");
+          if (nextIndex >= WORDS_NEEDED) setPhase("won");
+        }
+      } else {
+        const nextIncorrect = incorrect + 1;
+        setIncorrect(nextIncorrect);
+        const nextTotal = total + 1;
+        const nextAccuracy = correct / nextTotal;
+        if (nextTotal >= 5 && nextAccuracy < ACCURACY_NEEDED) setPhase("lost");
+      }
+    },
+    [phase, word, typed, wordIndex, correct, incorrect, total],
+  );
+
+  // Physical keyboard path: capture keys globally so no focus juggling is
+  // needed on desktop, but never while a field elsewhere is being typed in.
+  useEffect(() => {
+    if (phase !== "running") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        target !== inputRef.current &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key.length === 1) {
+        e.preventDefault();
+        handleChar(e.key);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [phase, handleChar]);
+
+  const status =
+    phase === "won"
+      ? "COMMAND SEQUENCE ACCEPTED. THE OLD KEYBOARD STILL WORKS."
+      : phase === "lost"
+        ? wordIndex >= WORDS_NEEDED
+          ? "TIME RAN OUT."
+          : "ACCURACY BELOW 80%. THE KEYBOARD FORGIVES; THE TERMINAL DOES NOT."
+        : phase === "ready"
+          ? `TYPE ${WORDS_NEEDED} WORDS IN ${TIME_LIMIT} SECONDS. AT LEAST 80% ACCURACY.`
+          : "";
+
+  return (
+    <div className="game-body">
+      <p className="game-instructions">
+        The forwarding table is a command line now. Type each word as it
+        appears, then it moves on. Eight words, 45 seconds, 80% accuracy.
+      </p>
+
+      <p
+        className={`game-status${phase === "lost" ? " game-error" : ""}`}
+        role="status"
+        aria-live="polite"
+      >
+        {phase === "running"
+          ? `${Math.min(wordIndex + 1, WORDS_NEEDED)}/${WORDS_NEEDED} WORDS · ${secondsLeft}s LEFT · ACCURACY ${Math.round(accuracy * 100)}%`
+          : status}
+      </p>
+
+      {phase === "running" && (
+        <>
+          <p className="tr-word" aria-label={`Current word: ${word}`}>
+            <span className="tr-done" aria-hidden="true">
+              {word.slice(0, typed.length)}
+            </span>
+            <span aria-hidden="true">{word.slice(typed.length)}</span>
+          </p>
+          {/* Mobile path: a real input so the on-screen keyboard works. */}
+          <input
+            ref={inputRef}
+            className="tr-input"
+            type="text"
+            inputMode="text"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-label="Type the current word"
+            value={typed}
+            onChange={(e) => {
+              const value = e.target.value;
+              const expected = word[typed.length];
+              const last = value[value.length - 1];
+              if (!last) {
+                setTyped(value.length === 0 ? "" : typed);
+                return;
+              }
+              if (value.length > typed.length) handleChar(last);
+              else if (expected) setTyped(value);
+            }}
+          />
+          <p className="ah-dim">
+            TYPING ON A PHONE? USE THE FIELD ABOVE. ON A DESKTOP, JUST TYPE.
+          </p>
+        </>
+      )}
+
+      {phase === "ready" && (
+        <div className="game-actions">
+          <button type="button" className="ah-btn ah-btn--hot" onClick={start}>
+            [ BEGIN SEQUENCE ]
+          </button>
+        </div>
+      )}
+
+      {(phase === "won" || phase === "lost") && (
+        <div className="game-actions">
+          <button type="button" className="ah-btn" onClick={start}>
+            [ TRY AGAIN ]
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
