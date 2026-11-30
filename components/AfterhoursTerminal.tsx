@@ -284,7 +284,8 @@ function Terminal({ serverPathname }: { serverPathname?: string }) {
         !e.altKey &&
         (e.code === "KeyH" || e.key.toLowerCase() === "h")
       ) {
-        if (typing) return;
+        // Works even while typing: the chord types nothing, and an emergency
+        // exit that stops working inside the command box is no exit at all.
         e.preventDefault();
         setHelpOpen(false);
         setExitOpen(true);

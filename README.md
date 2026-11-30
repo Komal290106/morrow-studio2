@@ -1,164 +1,456 @@
-# Morrow Studio: Afterhours
+# MORROW STUDIO — AFTERHOURS
 
-Entry for the **haX.baby 404 Hackathon, Transmission #002**
-(File 04-C: Old Computer / Insert Disk 404).
+### A forgotten website. An unfinished migration. One computer that never switched off.
 
-A fictional independent studio website with six real pages, styled like a
-1990s desktop. Any URL that does not exist opens **Afterhours**, an abandoned
-1993 computer left running by a kind, slightly unfinished webmaster. To get the
-main directory back you finish his migration: sort files, sweep a corrupted
-disk and type the last command sequence on the last keyboard.
+<pre>
+╔══════════════════════════════════════════════════════════╗
+║                                                          ║
+║   MORROW SYSTEMS                    RECOVERY UTILITY     ║
+║                                                          ║
+║   SYSTEM STATUS: OPERATIONAL                             ║
+║   LAST OPERATOR: 08 DEC 2003                              ║
+║   FORWARDING TABLE: INCOMPLETE                            ║
+║                                                          ║
+║   "Some things were never meant to be archived."         ║
+║                                                          ║
+╚══════════════════════════════════════════════════════════╝
+</pre>
 
-> Status: Phases 2 to 6 complete (studio pages, 404 experience, recovery
-> engine, file explorer, command prompt and puzzle). Phase 7 (the Lost Computer
-> System: recovery desk, three games, progress, help, emergency exit, clearer
-> studio pages) is implemented. Phase 8 submission prep is not started.
+**Morrow Studio: Afterhours** is an interactive creative studio website that turns the familiar 404 error into a journey through a forgotten computer.
 
-## Stack
+Created for the **haX.baby 404 Hackathon — Transmission #002**, under **File 04-C: Old Computer / Insert Disk 404**.
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, ESLint.
-Vercel compatible. No database, auth, APIs, analytics or audio.
+Morrow Studio is a fictional independent creative practice working across visual identity, branding, editorial design and digital experiments. Its website takes inspiration from the early internet and the visual language of 1990s computers.
 
-## Run it
+But the old website has a problem.
 
-Needs Node.js 20.9+ (22 LTS recommended).
+The original site was reorganised in December 2003. Most files made it to their new directories, but the webmaster never finished the forwarding table. An old recovery utility was left running, surrounded by forgotten files, corrupted sectors and an unfinished command sequence.
+
+The computer is still waiting.
+
+**This time, you're the operator.**
+
+<details>
+<summary><strong>LIVE EXPERIENCE — MORROW STUDIO</strong></summary>
+
+https://morrow-studio2.vercel.app/
+
+</details>
+
+---
+
+## Start exploring
+
+<badge color="success">Live deployment</badge> <badge color="success">Submission-ready</badge>
+
+The fastest way to experience Afterhours is to visit a broken URL.
+
+**[Open the live experience](https://morrow-studio2.vercel.app/wrk)**
+
+### Your 30-second mission
+
+1. Visit `/wrk`, a mistyped version of `/work`.
+2. Discover the Afterhours recovery utility and open the recovery desk.
+3. Complete three recovery tasks:
+   - `FILE_SORT.EXE` — organise misplaced files into their correct directories.
+   - `DISK_SWEEPER.EXE` — locate corrupted sectors in a Minesweeper-inspired disk scan.
+   - `TYPE_RACER.EXE` — finish the webmaster's last command sequence.
+4. Complete all three tasks to unlock **RESTORE MAIN DIRECTORY**.
+5. Explore the original file explorer, command prompt and hidden migration puzzle.
+
+Progress survives refreshes, so you can return to unfinished tasks.
+
+**In a hurry?** Press `Ctrl/Cmd + Shift + H` to open the emergency exit confirmation.
+
+---
+
+## Inside Afterhours
+
+The recovery experience is built around three playable games, an abandoned file system and a story waiting to be uncovered.
+
+### The recovery desk
+
+The central hub of the experience. It displays the unfinished migration, the available recovery programs and your progress towards restoring the main directory.
+
+<details>
+<summary><strong>01 — FILE_SORT.EXE</strong></summary>
+
+**The files are everywhere. The folders are waiting.**
+
+A drag-and-drop file organisation challenge. Sort misplaced files into the correct studio directories.
+
+- Six files to organise.
+- Five destination directories.
+- Drag-and-drop, with keyboard and touch alternatives.
+- Immediate feedback for correct and incorrect placements.
+
+</details>
+
+<details>
+<summary><strong>02 — DISK_SWEEPER.EXE</strong></summary>
+
+**Something is wrong with this disk. Find it.**
+
+A Minesweeper-inspired recovery utility. Identify corrupted sectors while using adjacent-sector counts to navigate the board.
+
+- 6 × 6 grid.
+- Five corrupted sectors.
+- Safe first reveal and flood-fill behaviour.
+- Flag mode, right-click support and restart functionality.
+
+</details>
+
+<details>
+<summary><strong>03 — TYPE_RACER.EXE</strong></summary>
+
+**The last keyboard still works. Somehow.**
+
+An old command sequence needs to be completed before the system can restore access.
+
+- Eight words to type.
+- 45-second countdown.
+- Minimum 80% accuracy.
+- Live typing feedback and progress tracking.
+
+</details>
+
+### More than just games
+
+The recovery desk is only the beginning.
+
+- **File Explorer:** Browse the old recovery disk and inspect forgotten documents.
+- **Command Prompt:** Enter simulated commands and interact with the computer.
+- **Migration Puzzle:** Discover an incomplete command and unlock the sealed `REDIRECT.TXT`.
+- **Recovery Progress:** Track all three games, with completion saved locally.
+- **Emergency Exit:** Leave the system at any time without losing saved progress.
+
+The games are not isolated distractions. Each task contributes to the unfinished migration.
+
+---
+
+## The world of Morrow
+
+The recovery utility is one side of the project. The other is the creative studio whose old website was left behind.
+
+Morrow Studio has six real pages:
+
+| Route | Destination |
+|---|---|
+| `/` | Studio homepage |
+| `/work` | Selected creative projects |
+| `/experiments` | Digital experiments |
+| `/journal` | Notes and writing |
+| `/studio` | About the studio |
+| `/contact` | Contact and enquiries |
+
+The recovery engine recognises old addresses and common typing mistakes, helping visitors find the right destination without automatically redirecting them.
+
+### Try these addresses
+
+| Requested URL | Suggested destination |
+|---|---|
+| `/projects` | `/work` |
+| `/lab` | `/experiments` |
+| `/journl` | `/journal` |
+| `/about` | `/studio` |
+| `/banana` | `/` |
+
+Not every address has an answer. Sometimes the computer simply has to admit that it doesn't know.
+
+---
+
+## A computer from another time
+
+The visual identity takes inspiration from DOS utilities, CRT monitors, early desktop operating systems and the independent websites of the 1990s.
+
+The goal was not to reproduce a specific operating system, but to recreate the feeling of using an old computer that has somehow survived into the present.
+
+| Element | Design token |
+|---|---|
+| CRT charcoal | `#1a1a16` |
+| Amber phosphor | `#ffcf7b` |
+| Readable green | `#9dff7a` |
+| Secondary amber | `#b89a62` |
+| Bezel ridge | `#666258` |
+| Studio paper | `#e6ddc3` |
+
+**Typography:** VT323 and Courier Prime, both self-hosted.
+
+The interface uses terminal-inspired layouts, desktop window chrome, restrained CRT effects, scanlines and familiar computer-system details.
+
+The studio pages have a warmer paper-inspired appearance, creating a contrast between the creative practice and its abandoned recovery system.
+
+---
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `↑` / `↓` | Navigate file listings |
+| `Enter` | Open selected file |
+| `Esc` | Close dialog or return to recovery desk |
+| `F1` | Open Help |
+| `H` | Open Help |
+| `Ctrl + Shift + H` | Emergency exit |
+| `Cmd + Shift + H` | Emergency exit on macOS |
+
+Shortcuts are ignored while typing in input fields, except for the emergency exit. Touch users can access the same exit through Help.
+
+---
+
+## Built with
+
+A modern web stack powering a deliberately old-school experience.
+
+| Technology | Role |
+|---|---|
+| Next.js 16 | Application framework and routing |
+| React 19 | Interactive UI and state management |
+| TypeScript | Type safety |
+| Tailwind CSS v4 | Styling |
+| ESLint | Code quality |
+| Node.js | Development environment |
+| Vercel | Deployment |
+
+No database, authentication, external APIs, analytics or audio services are required.
+
+## Run locally
+
+### Requirements
+
+- Node.js 20.9+
+- npm
+- Git
+
+Node.js 22 LTS is recommended.
+
+### Installation
 
 ```bash
+git clone https://github.com/Komal290106/morrow-studio2.git
+
+cd morrow-studio2
+
 npm install
-npm run dev        # http://localhost:3000
+
+npm run dev
 ```
 
-| Command         | What it does                                  |
-| --------------- | --------------------------------------------- |
-| `npm run dev`   | Dev server                                    |
-| `npm run lint`  | ESLint                                        |
-| `npm test`      | Recovery engine, command parser, game rules, progress and 404-plumbing tests |
-| `npm run build` | Production build                              |
-| `npm start`     | Serve the production build                    |
+Open [http://localhost:3000](http://localhost:3000).
 
-Check 404 behaviour against a production build, not `next dev`:
+### Available scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the test suite |
+| `npm run build` | Create production build |
+| `npm start` | Serve production build |
+
+---
+
+## Under the hood
+
+### Route recovery engine
+
+The recovery engine is implemented in `lib/recovery.ts`, using the route registry in `lib/routes.ts`.
+
+It supports:
+
+- Exact route matching.
+- Legacy URL aliases.
+- Similarity matching using Levenshtein distance.
+- Conservative fallback behaviour.
+
+It suggests destinations rather than automatically redirecting visitors.
+
+### Simulated command prompt
+
+The command prompt uses a predefined command parser in `lib/commands.ts`.
+
+It never executes shell commands, launches processes or accesses the real filesystem.
+
+### Persistent recovery progress
+
+The three game completion states are shared through `RecoveryProvider` and stored in `localStorage`.
+
+The implementation uses `useSyncExternalStore` so the server-rendered HTML and initial client render remain consistent.
+
+- Progress survives refreshes.
+- Replaying completed games does not remove completion.
+- Losing a game does not reset other tasks.
+- Invalid or unavailable storage falls back safely to in-memory state.
+
+### Genuine HTTP 404 responses
+
+Afterhours is not a normal page disguised as an error screen.
+
+Unknown URLs return an actual HTTP 404 status.
+
+The implementation uses:
+
+- `proxy.ts` to forward the requested pathname through a request header.
+- `app/not-found.tsx` as the root not-found handler.
+- `headers()` to retrieve the original pathname.
+
+There is no catch-all route or redirect that converts unknown URLs into HTTP 200 responses.
+
+---
+
+## Verification and testing
+
+The final implementation was checked with:
+
+- `tsc --noEmit`
+- `npm run lint`
+- `npm test` — **18 tests passed**
+- `npm run build`
+
+### Production route checks
+
+The production server was tested rather than relying solely on the development server.
+
+| URL | Expected | Result |
+|---|---:|---:|
+| `/nope` | 404 | Pass |
+| `/a/b/c` | 404 | Pass |
+| `/wrk` | 404 | Pass |
+| `/banana` | 404 | Pass |
+| `/` | 200 | Pass |
+| `/work` | 200 | Pass |
+| `/studio` | 200 | Pass |
+| `/experiments` | 200 | Pass |
+| `/journal` | 200 | Pass |
+| `/contact` | 200 | Pass |
+
+Additional checks:
+
+- Initial 404 HTML contains the requested path, headline, suggested destination and Home link.
+- All three games open and function.
+- Recovery progress persists after refresh.
+- The emergency exit confirms before navigating.
+- ESC returns to the recovery desk.
+- Chrome at 1440px and 360px showed no horizontal overflow or console errors.
+
+**Not tested:** Physical mobile devices, screen readers, Safari and Firefox.
+
+### Verify the 404 yourself
+
+After starting the production server:
 
 ```bash
-npm run build && npm start -- -p 3001
-curl -I http://localhost:3001/nope     # 404 Not Found
-curl -I http://localhost:3001/a/b/c    # 404 Not Found
-curl -I http://localhost:3001/         # 200 OK
+npm run build
+npm start -- -p 3001
 ```
 
-## Try the 404
+In another terminal:
 
-Visit something that does not exist: `/projects/old-branding`, `/wrk`,
-`/banana`, or follow the `/lab` link on the home page.
-
-1. **Open the recovery desk.** Three tasks stand between you and the exit:
-   `FILE_SORT.EXE` (drag files into folders, or select then pick a folder),
-   `DISK_SWEEPER.EXE` (a Minesweeper-style 6x6 disk scan; right-click or FLAG
-   mode to flag) and `TYPE_RACER.EXE` (8 words, 45 seconds, 80% accuracy).
-2. **Progress is saved** in `localStorage`, survives refresh, and never goes
-   backwards when you lose or replay a game.
-3. **All three done** unlocks `[ RESTORE MAIN DIRECTORY ]` (the screen turns
-   from amber to green). The old file explorer, command prompt and
-   `REDIRECT.TXT` puzzle are still on the desk below.
-
-Keys: F1 or H help, Esc back to the desk (or close a dialog), Ctrl/Cmd +
-Shift + H emergency exit (asks first, never erases progress). Shortcuts are
-ignored while typing in a box. The same emergency exit is a button in Help, so
-touch users are never trapped, and visitors without JavaScript get a plain
-Home link.
-
-## Structure
-
+```bash
+curl -I http://localhost:3001/nope
+curl -I http://localhost:3001/a/b/c
+curl -I http://localhost:3001/
 ```
+
+Expected:
+
+```text
+/nope       → 404 Not Found
+/a/b/c      → 404 Not Found
+/           → 200 OK
+```
+
+---
+
+## Project structure
+
+```text
 app/
-  layout.tsx          Root layout, self-hosted fonts
-  globals.css         Palette, 1990s studio styles, CRT styles
-  extras.css          Phase 7 styles (desk, games, studio additions)
-  not-found.tsx       Root 404 (outside the studio layout)
-  icon.png            Favicon
-  fonts/              VT323 + Courier Prime (SIL OFL)
-  (site)/             Layout + the six real pages
+  layout.tsx
+  globals.css
+  extras.css
+  not-found.tsx
+  icon.png
+  fonts/
+  (site)/
+
 components/
-  AfterhoursTerminal  State, keyboard controls, wiring of desk and games
-  BootScreen          First screen: requested URL, story, open-the-desk button
-  RecoveryDesk        Progress, C:\MORROW\GAMES\ listing, exit panel
-  RecoveryProgress    Three-task checklist (live region)
-  RecoveryProvider    Shared progress context over localStorage
-  EmergencyExitDialog Confirmation for the emergency exit
-  useModalFocus       Focus handling shared by the dialogs
-  games/              GameFrame, FileSorterGame, DiskSweeperGame, TypeRacerGame
-  TerminalWindow      CRT bezel, scanlines, title bar
-  FileExplorer        Directory listing
-  FileReader          File reader, locked notice
-  CommandPrompt       Simulated prompt, output, history
-  HelpOverlay         F1 help: shortcuts, how to play, emergency exit, reset
-  site/               Menu bar and window chrome for the studio pages
+  AfterhoursTerminal
+  BootScreen
+  RecoveryDesk
+  RecoveryProgress
+  RecoveryProvider
+  EmergencyExitDialog
+  useModalFocus
+  games/
+    GameFrame
+    FileSorterGame
+    DiskSweeperGame
+    TypeRacerGame
+  TerminalWindow
+  FileExplorer
+  FileReader
+  CommandPrompt
+  HelpOverlay
+  site/
+
 lib/
-  routes.ts           Route registry + old-address aliases
-  recovery.ts         recoverRoute(): exact, alias, similarity, fallback
-  commands.ts         Safe command parser (pure string matching)
-  files.ts            Story files as typed data
-  recovery-progress.ts Tasks, safe parse/serialise of saved progress
-  file-sorter.ts      Files, folders and drop rules
-  disk-sweeper.ts     Grid rules (first click safe, flood fill, win/loss)
-  type-racer.ts       Word list, scoring and accuracy
-proxy.ts              Forwards the pathname to not-found (see below)
-scripts/test-lib.mjs  node:test suite, no extra dependencies
+  routes.ts
+  recovery.ts
+  commands.ts
+  files.ts
+  recovery-progress.ts
+  file-sorter.ts
+  disk-sweeper.ts
+  type-racer.ts
+
+scripts/
+  test-lib.mjs
+
+proxy.ts
+package.json
+README.md
 ```
 
-## Decisions worth knowing
-
-- **Real 404s.** No catch-all route, no redirect. `app/not-found.tsx` is the
-  root handler and returns HTTP 404.
-- **Requested URL in the server HTML.** A not-found page is not given the
-  pathname, and a static one would render `/_not-found`. `proxy.ts` (the
-  Next.js 16 successor to middleware) copies the pathname into a request
-  header, and `not-found.tsx` reads it with `headers()`. The headline, the
-  requested path, the best guess and the Home link are all in the first
-  response. Trade-off: this makes the app render on demand instead of
-  prerendering the six studio pages.
-- **The exit is earned, not hidden.** On the 404, the Home link and the best
-  guess link stay sealed until all three tasks are done. The best guess is
-  still shown as text. Escape hatches: the emergency exit, and a `<noscript>`
-  Home link.
-- **Progress storage.** `RecoveryProvider` reads `localStorage` with
-  `useSyncExternalStore`, so server HTML and first client render match. Bad or
-  missing data means "no progress"; blocked storage falls back to memory for
-  the visit.
-- **Recovery engine** never redirects. It only suggests routes from the
-  registry. Similarity uses Levenshtein distance with a conservative
-  threshold, so `/banana` falls back to Home with confidence 0.
-- **Command prompt is simulated.** `lib/commands.ts` matches a fixed list of
-  commands. It never runs a shell, a process or a real filesystem call. A test
-  checks that the file contains no such APIs.
-- **Self-hosted fonts** via `next/font/local`, so builds never depend on
-  Google Fonts being reachable.
-- **Reduced motion:** scanline sweep, power-on flash, cursor blink and the
-  "screen stabilises" flicker are disabled.
-
-## Palette
-
-| Token            | Value     |
-| ---------------- | --------- |
-| CRT charcoal     | `#1a1a16` |
-| Amber phosphor   | `#ffcf7b` |
-| Readable green   | `#9dff7a` |
-| Bezel ridge      | `#666258` (decoration only, never text) |
-| Secondary amber  | `#b89a62` |
-| Studio paper     | `#e6ddc3` (studio pages) |
+---
 
 ## Credits
 
-- **VT323** by Peter Hull and **Courier Prime** by the Courier Prime Project
-  Authors, both under the [SIL Open Font License 1.1](https://openfontlicense.org).
+**Fonts**
+
+- [VT323](https://fonts.google.com/specimen/VT323) — Peter Hull
+- [Courier Prime](https://fonts.google.com/specimen/Courier+Prime) — Courier Prime Project
+
+Both are distributed under the SIL Open Font License 1.1.
 
 ## AI disclosure
 
-- **ChatGPT:** initial project concepts, architectural planning and project
-  direction (before the sprint).
-- **Claude:** Phase 1 scaffold, then Phases 2 to 7: studio pages and styling,
-  recovery engine, 404 interface, file explorer, command parser, the recovery
-  desk and three games, tests, and lint/build/status-code verification.
+AI tools were used as collaborative development and design assistants throughout the project.
 
-## Sprint note
+- **ChatGPT:** Concept development, creative direction, system architecture planning, feature ideation and technical guidance.
+- **Claude:** Application scaffolding, frontend implementation, studio page development, 404 recovery system, route-matching logic, interactive file explorer, simulated command-line interface, game development, test implementation and final code verification.
+- **Bolt:** Used for an early interface prototyping experiment. The generated implementation was subsequently reverted and is not included in the final codebase.
 
-Sprint window: 29 Nov 2026 17:17 IST to 30 Nov 2026 17:17 IST.
+---
+
+## Hackathon submission
+
+**Event:** haX.baby 404 Hackathon — Transmission #002  
+**Challenge:** File 04-C — Old Computer / Insert Disk 404  
+**Sprint:** 29 November 2026, 17:17 IST – 30 November 2026, 17:17 IST  
+**Status:** Complete and submission-ready
+
+---
+
+<pre>
+C:\MORROW\RECOVERY\
+
+3 TASKS COMPLETED.
+DIRECTORY RESTORED.
+
+THANK YOU, OPERATOR.
+
+C:\MORROW\_ 
+</pre>
+
+*The computer can finally rest. Probably.*
