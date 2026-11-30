@@ -1,4 +1,4 @@
-# MORROW STUDIO — AFTERHOURS
+# MORROW STUDIO - AFTERHOURS
 
 ### A forgotten website. An unfinished migration. One computer that never switched off.
 
@@ -8,8 +8,8 @@
 ║   MORROW SYSTEMS                    RECOVERY UTILITY     ║
 ║                                                          ║
 ║   SYSTEM STATUS: OPERATIONAL                             ║
-║   LAST OPERATOR: 08 DEC 2003                              ║
-║   FORWARDING TABLE: INCOMPLETE                            ║
+║   LAST OPERATOR: 08 DEC 2003                             ║
+║   FORWARDING TABLE: INCOMPLETE                           ║
 ║                                                          ║
 ║   "Some things were never meant to be archived."         ║
 ║                                                          ║
@@ -18,7 +18,7 @@
 
 **Morrow Studio: Afterhours** is an interactive creative studio website that turns the familiar 404 error into a journey through a forgotten computer.
 
-Created for the **haX.baby 404 Hackathon — Transmission #002**, under **File 04-C: Old Computer / Insert Disk 404**.
+Created for the **haX.baby 404 Hackathon - Transmission #002**, under **File 04-C: Old Computer / Insert Disk 404**.
 
 Morrow Studio is a fictional independent creative practice working across visual identity, branding, editorial design and digital experiments. Its website takes inspiration from the early internet and the visual language of 1990s computers.
 
@@ -31,7 +31,7 @@ The computer is still waiting.
 **This time, you're the operator.**
 
 <details>
-<summary><strong>LIVE EXPERIENCE — MORROW STUDIO</strong></summary>
+<summary><strong>LIVE EXPERIENCE - MORROW STUDIO</strong></summary>
 
 https://morrow-studio2.vercel.app/
 
