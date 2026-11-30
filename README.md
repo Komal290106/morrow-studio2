@@ -1,322 +1,164 @@
-# MORROW STUDIO — AFTERHOURS
+# Morrow Studio: Afterhours
 
-**A forgotten website. An unfinished migration. One computer that never switched off.**
+Entry for the **haX.baby 404 Hackathon, Transmission #002**
+(File 04-C: Old Computer / Insert Disk 404).
 
-<pre>
-╔══════════════════════════════════════════════════════════╗
-║                                                          ║
-║     MORROW SYSTEMS                 RECOVERY UTILITY      ║
-║                                                          ║
-║     SYSTEM STATUS: OPERATIONAL                           ║
-║     LAST OPERATOR: 08 DEC 2003                            ║
-║     FORWARDING TABLE: INCOMPLETE                          ║
-║                                                          ║
-║     "Some things were never meant to be archived."       ║
-║                                                          ║
-╚══════════════════════════════════════════════════════════╝
-</pre>
+A fictional independent studio website with six real pages, styled like a
+1990s desktop. Any URL that does not exist opens **Afterhours**, an abandoned
+1993 computer left running by a kind, slightly unfinished webmaster. To get the
+main directory back you finish his migration: sort files, sweep a corrupted
+disk and type the last command sequence on the last keyboard.
 
-**Morrow Studio: Afterhours** is an interactive creative studio website and a love letter to the early internet.
+> Status: Phases 2 to 6 complete (studio pages, 404 experience, recovery
+> engine, file explorer, command prompt and puzzle). Phase 7 (the Lost Computer
+> System: recovery desk, three games, progress, help, emergency exit, clearer
+> studio pages) is implemented. Phase 8 submission prep is not started.
 
-Built for the **haX.baby 404 Hackathon — Transmission #002**, under File 04-C: *Old Computer / Insert Disk 404*.
+## Stack
 
-Morrow Studio is a fictional independent creative practice working across visual identity, branding, editorial design and digital experiments. Its website takes inspiration from the visual language of 1990s computers, combining vintage desktop aesthetics with a playful, interactive experience.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, ESLint.
+Vercel compatible. No database, auth, APIs, analytics or audio.
 
-But there's something wrong with the old website.
+## Run it
 
-The original site was reorganised in December 2003. Most pages were successfully migrated, but the forwarding table was never finished. The webmaster left behind an old recovery utility, a collection of forgotten files and a few unfinished instructions.
-
-The computer is still running.
-
-And apparently, you're the new operator.
-
----
-
-## The experience
-
-Afterhours turns a conventional 404 error into an invitation to explore.
-
-Instead of displaying a generic page-not-found message, the system attempts to recover the requested destination and helps visitors find their way around the old website.
-
-**What you can discover:**
-
-- **The recovery utility:** A DOS-inspired 404 experience that identifies broken addresses and suggests their intended destinations.
-- **The file explorer:** Browse the computer's old recovery directory and uncover forgotten documents.
-- **The command prompt:** Interact with a simulated command-line interface using a collection of built-in commands.
-- **The unfinished migration:** Read the webmaster's notes and discover a small puzzle hidden among the recovery files.
-- **The studio website:** Explore six actual pages documenting Morrow Studio and its creative work.
-
-The experience is designed to reward curiosity. Not everything is explained immediately, and some details are waiting to be discovered.
-
-## Visual direction
-
-The interface draws inspiration from DOS utilities, CRT monitors, early desktop operating systems and the independent creative websites of the 1990s.
-
-| Element | Design direction |
-|---|---|
-| Background | CRT charcoal — `#1a1a16` |
-| Primary text | Amber phosphor — `#ffcf7b` |
-| System status | Readable green — `#9dff7a` |
-| Secondary text | Muted amber — `#b89a62` |
-| Studio pages | Warm paper — `#e6ddc3` |
-| Typography | VT323 and Courier Prime |
-
-The experience uses self-hosted fonts, terminal-inspired layouts, window chrome, scanlines and restrained CRT effects.
-
-The studio pages have their own visual identity while remaining part of the same fictional world.
-
-## Explore the website
-
-Morrow Studio contains six real pages:
-
-| Route | Description |
-|---|---|
-| `/` | Studio homepage |
-| `/work` | Selected creative projects |
-| `/experiments` | Digital experiments and explorations |
-| `/journal` | Notes and written pieces |
-| `/studio` | About the studio |
-| `/contact` | Contact and enquiries |
-
-### Try the 404
-
-Visit one of these addresses:
-
-- `/projects/old-branding`
-- `/wrk`
-- `/banana`
-
-Each address demonstrates a different recovery scenario.
-
-**A little tip:** Read the files in the recovery directory in order. One of them ends with an unfinished command.
-
-### Keyboard shortcuts
-
-| Key | Action |
-|---|---|
-| `↑` / `↓` | Navigate file listings |
-| `Enter` | Open selected file |
-| `Esc` | Close the current view |
-| `F1` | Open Help |
-| `H` | Return Home |
-
-Mouse and touch interactions are supported too.
-
----
-
-## Built with
-
-The project uses a lightweight modern web stack to recreate an older computing experience.
-
-| Technology | Purpose |
-|---|---|
-| Next.js 16 | Application framework and routing |
-| React 19 | Interactive user interface |
-| TypeScript | Type safety |
-| Tailwind CSS v4 | Styling |
-| ESLint | Code quality |
-| Node.js | Development environment |
-| Vercel | Deployment target |
-
-No database, authentication system, external APIs, analytics or audio services are required.
-
-## Getting started
-
-### Requirements
-
-- Node.js 20.9 or newer
-- npm
-- Git
-
-Node.js 22 LTS is recommended.
-
-### Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Komal290106/morrow-studio2.git
-cd morrow-studio2
-```
-
-Install dependencies:
+Needs Node.js 20.9+ (22 LTS recommended).
 
 ```bash
 npm install
+npm run dev        # http://localhost:3000
 ```
 
-Start the development server:
+| Command         | What it does                                  |
+| --------------- | --------------------------------------------- |
+| `npm run dev`   | Dev server                                    |
+| `npm run lint`  | ESLint                                        |
+| `npm test`      | Recovery engine, command parser, game rules, progress and 404-plumbing tests |
+| `npm run build` | Production build                              |
+| `npm start`     | Serve the production build                    |
+
+Check 404 behaviour against a production build, not `next dev`:
 
 ```bash
-npm run dev
+npm run build && npm start -- -p 3001
+curl -I http://localhost:3001/nope     # 404 Not Found
+curl -I http://localhost:3001/a/b/c    # 404 Not Found
+curl -I http://localhost:3001/         # 200 OK
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+## Try the 404
 
-### Available commands
+Visit something that does not exist: `/projects/old-branding`, `/wrk`,
+`/banana`, or follow the `/lab` link on the home page.
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run recovery and command parser tests |
-| `npm run build` | Create a production build |
-| `npm start` | Start the production server |
+1. **Open the recovery desk.** Three tasks stand between you and the exit:
+   `FILE_SORT.EXE` (drag files into folders, or select then pick a folder),
+   `DISK_SWEEPER.EXE` (a Minesweeper-style 6x6 disk scan; right-click or FLAG
+   mode to flag) and `TYPE_RACER.EXE` (8 words, 45 seconds, 80% accuracy).
+2. **Progress is saved** in `localStorage`, survives refresh, and never goes
+   backwards when you lose or replay a game.
+3. **All three done** unlocks `[ RESTORE MAIN DIRECTORY ]` (the screen turns
+   from amber to green). The old file explorer, command prompt and
+   `REDIRECT.TXT` puzzle are still on the desk below.
 
----
+Keys: F1 or H help, Esc back to the desk (or close a dialog), Ctrl/Cmd +
+Shift + H emergency exit (asks first, never erases progress). Shortcuts are
+ignored while typing in a box. The same emergency exit is a button in Help, so
+touch users are never trapped, and visitors without JavaScript get a plain
+Home link.
 
-## Project architecture
+## Structure
 
-The project separates the studio website, recovery experience and simulated computer utilities into distinct parts.
-
-```text
-morrow-studio/
-│
-├── app/
-│   ├── layout.tsx
-│   ├── globals.css
-│   ├── not-found.tsx
-│   ├── icon.png
-│   ├── fonts/
-│   │
-│   └── (site)/
-│       ├── layout.tsx
-│       ├── page.tsx
-│       ├── work/
-│       ├── experiments/
-│       ├── journal/
-│       ├── studio/
-│       └── contact/
-│
-├── components/
-│   ├── AfterhoursTerminal.tsx
-│   ├── TerminalWindow.tsx
-│   ├── FileExplorer.tsx
-│   ├── FileReader.tsx
-│   ├── CommandPrompt.tsx
-│   ├── HelpOverlay.tsx
-│   │
-│   └── site/
-│       ├── SiteNav.tsx
-│       └── Window.tsx
-│
-├── lib/
-│   ├── routes.ts
-│   ├── recovery.ts
-│   ├── commands.ts
-│   └── files.ts
-│
-├── scripts/
-│   └── test-lib.mjs
-│
-├── proxy.ts
-├── package.json
-└── README.md
+```
+app/
+  layout.tsx          Root layout, self-hosted fonts
+  globals.css         Palette, 1990s studio styles, CRT styles
+  extras.css          Phase 7 styles (desk, games, studio additions)
+  not-found.tsx       Root 404 (outside the studio layout)
+  icon.png            Favicon
+  fonts/              VT323 + Courier Prime (SIL OFL)
+  (site)/             Layout + the six real pages
+components/
+  AfterhoursTerminal  State, keyboard controls, wiring of desk and games
+  BootScreen          First screen: requested URL, story, open-the-desk button
+  RecoveryDesk        Progress, C:\MORROW\GAMES\ listing, exit panel
+  RecoveryProgress    Three-task checklist (live region)
+  RecoveryProvider    Shared progress context over localStorage
+  EmergencyExitDialog Confirmation for the emergency exit
+  useModalFocus       Focus handling shared by the dialogs
+  games/              GameFrame, FileSorterGame, DiskSweeperGame, TypeRacerGame
+  TerminalWindow      CRT bezel, scanlines, title bar
+  FileExplorer        Directory listing
+  FileReader          File reader, locked notice
+  CommandPrompt       Simulated prompt, output, history
+  HelpOverlay         F1 help: shortcuts, how to play, emergency exit, reset
+  site/               Menu bar and window chrome for the studio pages
+lib/
+  routes.ts           Route registry + old-address aliases
+  recovery.ts         recoverRoute(): exact, alias, similarity, fallback
+  commands.ts         Safe command parser (pure string matching)
+  files.ts            Story files as typed data
+  recovery-progress.ts Tasks, safe parse/serialise of saved progress
+  file-sorter.ts      Files, folders and drop rules
+  disk-sweeper.ts     Grid rules (first click safe, flood fill, win/loss)
+  type-racer.ts       Word list, scoring and accuracy
+proxy.ts              Forwards the pathname to not-found (see below)
+scripts/test-lib.mjs  node:test suite, no extra dependencies
 ```
 
-## Under the hood
+## Decisions worth knowing
 
-### Route recovery
+- **Real 404s.** No catch-all route, no redirect. `app/not-found.tsx` is the
+  root handler and returns HTTP 404.
+- **Requested URL in the server HTML.** A not-found page is not given the
+  pathname, and a static one would render `/_not-found`. `proxy.ts` (the
+  Next.js 16 successor to middleware) copies the pathname into a request
+  header, and `not-found.tsx` reads it with `headers()`. The headline, the
+  requested path, the best guess and the Home link are all in the first
+  response. Trade-off: this makes the app render on demand instead of
+  prerendering the six studio pages.
+- **The exit is earned, not hidden.** On the 404, the Home link and the best
+  guess link stay sealed until all three tasks are done. The best guess is
+  still shown as text. Escape hatches: the emergency exit, and a `<noscript>`
+  Home link.
+- **Progress storage.** `RecoveryProvider` reads `localStorage` with
+  `useSyncExternalStore`, so server HTML and first client render match. Bad or
+  missing data means "no progress"; blocked storage falls back to memory for
+  the visit.
+- **Recovery engine** never redirects. It only suggests routes from the
+  registry. Similarity uses Levenshtein distance with a conservative
+  threshold, so `/banana` falls back to Home with confidence 0.
+- **Command prompt is simulated.** `lib/commands.ts` matches a fixed list of
+  commands. It never runs a shell, a process or a real filesystem call. A test
+  checks that the file contains no such APIs.
+- **Self-hosted fonts** via `next/font/local`, so builds never depend on
+  Google Fonts being reachable.
+- **Reduced motion:** scanline sweep, power-on flash, cursor blink and the
+  "screen stabilises" flicker are disabled.
 
-The recovery engine lives in `lib/recovery.ts` and uses the route registry in `lib/routes.ts`.
+## Palette
 
-It supports:
+| Token            | Value     |
+| ---------------- | --------- |
+| CRT charcoal     | `#1a1a16` |
+| Amber phosphor   | `#ffcf7b` |
+| Readable green   | `#9dff7a` |
+| Bezel ridge      | `#666258` (decoration only, never text) |
+| Secondary amber  | `#b89a62` |
+| Studio paper     | `#e6ddc3` (studio pages) |
 
-- Exact route matching.
-- Legacy URL aliases.
-- Similarity matching using Levenshtein distance.
-- A conservative fallback when no suitable destination is found.
+## Credits
 
-For example:
-
-| Requested URL | Suggested destination |
-|---|---|
-| `/projects` | `/work` |
-| `/lab` | `/experiments` |
-| `/journl` | `/journal` |
-| `/about` | `/studio` |
-| `/banana` | `/` |
-
-The recovery engine suggests destinations instead of automatically redirecting visitors.
-
-### Simulated command prompt
-
-The command prompt is implemented as a safe, simulated environment.
-
-Commands are matched against a predefined set of operations. They do not execute shell commands, launch processes or access the real filesystem.
-
-### The real 404 response
-
-Afterhours preserves actual HTTP 404 status codes for unknown URLs.
-
-The implementation uses:
-
-- `proxy.ts` to forward the requested pathname through a request header.
-- `app/not-found.tsx` as the root not-found handler.
-- `headers()` to retrieve the requested pathname and render the appropriate recovery information.
-
-There is no catch-all route or automatic redirect that converts an unknown URL into a successful response.
-
-### Testing HTTP status codes
-
-Check the production build rather than relying exclusively on the development server.
-
-```bash
-npm run build
-npm start -- -p 3001
-```
-
-In another terminal:
-
-```bash
-curl -I http://localhost:3001/nope
-curl -I http://localhost:3001/a/b/c
-curl -I http://localhost:3001/
-```
-
-Expected responses:
-
-| URL | HTTP status |
-|---|---|
-| `/nope` | `404 Not Found` |
-| `/a/b/c` | `404 Not Found` |
-| `/` | `200 OK` |
-
----
-
-## Design principles
-
-A few decisions shaped the project:
-
-- **Nostalgia without imitation:** Recreate the atmosphere of older computers while keeping the interface original.
-- **Exploration over explanation:** Let visitors discover the story through interactions and files.
-- **Real functionality:** The 404 is not just a visual mockup. Route suggestions, file browsing and command interactions are implemented.
-- **Safety:** The simulated terminal never executes actual system commands.
-- **Accessibility:** Keyboard navigation, mouse and touch interactions, and reduced-motion support are considered throughout the experience.
-- **Lightweight architecture:** No unnecessary backend services or external dependencies.
-
-## Credits and acknowledgements
-
-**Fonts**
-
-- [VT323](https://fonts.google.com/specimen/VT323) — Peter Hull
-- [Courier Prime](https://fonts.google.com/specimen/Courier+Prime) — Courier Prime Project
-
-Both fonts are distributed under the SIL Open Font License 1.1.
+- **VT323** by Peter Hull and **Courier Prime** by the Courier Prime Project
+  Authors, both under the [SIL Open Font License 1.1](https://openfontlicense.org).
 
 ## AI disclosure
 
-AI tools were used as part of the development process:
+- **ChatGPT:** initial project concepts, architectural planning and project
+  direction (before the sprint).
+- **Claude:** Phase 1 scaffold, then Phases 2 to 7: studio pages and styling,
+  recovery engine, 404 interface, file explorer, command parser, the recovery
+  desk and three games, tests, and lint/build/status-code verification.
 
-- **ChatGPT:** Initial concepts, architectural planning, creative direction and project development guidance.
-- **Claude:** Initial project scaffold and implementation of the studio pages, recovery engine, 404 interface, file explorer, command parser and associated tests.
+## Sprint note
 
-Final implementation, project decisions and integration were part of the development workflow.
-
----
-
-
-
-*Somewhere in the old directory, a computer is still waiting for its next operator.*
-
-`C:\MORROW\RECOVERY\_`
+Sprint window: 29 Nov 2026 17:17 IST to 30 Nov 2026 17:17 IST.

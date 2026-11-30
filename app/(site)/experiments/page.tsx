@@ -65,6 +65,9 @@ export default function ExperimentsPage() {
           <Link href="/work" className="btn95 btn95--primary">
             SEE THE FINISHED WORK
           </Link>
+          <Link href="/" className="btn95">
+            BACK TO HOME
+          </Link>
         </div>
       </Window>
     </main>

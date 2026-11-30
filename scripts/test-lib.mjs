@@ -24,6 +24,10 @@ const { recoverRoute, normalizePath } = require(join(out, "recovery.js"));
 const { runCommand, INITIAL_PUZZLE_STATE, visibleFiles } = require(join(out, "commands.js"));
 const { FILES, LAST_COMMAND } = require(join(out, "files.js"));
 const { KNOWN_ROUTES } = require(join(out, "routes.js"));
+const Progress = require(join(out, "recovery-progress.js"));
+const Sorter = require(join(out, "file-sorter.js"));
+const Sweeper = require(join(out, "disk-sweeper.js"));
+const Racer = require(join(out, "type-racer.js"));
 
 const r = (p) => recoverRoute(p);
 const expectRoute = (p, path, type) => {
@@ -141,4 +145,158 @@ test("input is never executed: parser is pure", () => {
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
   assert.doesNotMatch(src, /child_process|\beval\(|new Function|require\(|from "node:|exec\(|spawn/);
+});
+
+// ---------------------------------------------------------------------------
+// Phase 7: recovery progress and the three games
+// ---------------------------------------------------------------------------
+
+// Small seeded generator so the game tests are repeatable.
+function lcg(seed) {
+  let s = seed >>> 0;
+  return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+}
+
+test("progress: malformed storage is treated as no progress", () => {
+  assert.deepEqual(Progress.parseProgress(null), Progress.EMPTY_PROGRESS);
+  for (const junk of ["", "{", "null", "[]", "42", '{"done":"x"}', '{"done":[1,{}]}', '{"done":["nope"]}']) {
+    assert.equal(Progress.countComplete(Progress.parseProgress(junk)), 0, junk);
+  }
+});
+
+test("progress: completion is sticky, round-trips and unlocks only when all three are done", () => {
+  let p = Progress.completeTask(Progress.EMPTY_PROGRESS, "disk-sweeper");
+  assert.equal(Progress.countComplete(p), 1);
+  assert.equal(Progress.completeTask(p, "disk-sweeper"), p);
+  const back = Progress.parseProgress(Progress.serializeProgress(p));
+  assert.equal(back["disk-sweeper"], true);
+  assert.equal(back["file-sorter"], false);
+  assert.ok(!Progress.isAllComplete(p));
+  p = Progress.completeTask(Progress.completeTask(p, "file-sorter"), "type-racer");
+  assert.ok(Progress.isAllComplete(p));
+  assert.ok(Progress.isAllComplete(Progress.parseProgress(Progress.serializeProgress(p))));
+  assert.equal(Progress.TASKS.length, 3);
+});
+
+test("file sorter: wrong drops change nothing, right drops finish the job", () => {
+  assert.ok(Sorter.SORT_FILES.length >= 6 && Sorter.SORT_FILES.length <= 8);
+  const folders = new Set(Sorter.FOLDERS.map((f) => f.id));
+  for (const f of Sorter.SORT_FILES) assert.ok(folders.has(f.dest), f.name);
+  let placed = {};
+  const wrong = Sorter.tryPlace(placed, "logo", "/work");
+  assert.equal(wrong.ok, false);
+  assert.equal(wrong.placed, placed);
+  assert.equal(Sorter.tryPlace(placed, "nope", "/work").file, null);
+  for (const f of Sorter.SORT_FILES) {
+    assert.ok(!Sorter.isSorted(placed));
+    const res = Sorter.tryPlace(placed, f.id, f.dest);
+    assert.ok(res.ok, f.name);
+    placed = res.placed;
+  }
+  assert.ok(Sorter.isSorted(placed));
+  assert.equal(Sorter.filesIn(placed, "/studio").length, 2);
+});
+
+test("disk sweeper: first reveal is always safe and opens a patch", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const rng = lcg(seed);
+    for (let first = 0; first < Sweeper.SIZE * Sweeper.SIZE; first += 5) {
+      let s = Sweeper.reveal(Sweeper.newState(), first, rng);
+      assert.notEqual(s.status, "lost");
+      assert.equal(s.cells.filter((c) => c.mine).length, Sweeper.MINES);
+      assert.ok(!s.cells[first].mine);
+      for (const n of Sweeper.neighborsOf(first)) assert.ok(!s.cells[n].mine);
+      s.cells.forEach((c, i) =>
+        assert.equal(c.adj, Sweeper.neighborsOf(i).filter((n) => s.cells[n].mine).length),
+      );
+      // Revealing every safe sector must win.
+      for (let i = 0; i < s.cells.length; i++) if (!s.cells[i].mine) s = Sweeper.reveal(s, i, rng);
+      assert.equal(s.status, "won");
+    }
+  }
+});
+
+test("disk sweeper: loss reveals the board and freezes it; flags win only when exact", () => {
+  let s = Sweeper.reveal(Sweeper.newState(), 0, lcg(7));
+  const mine = s.cells.findIndex((c) => c.mine);
+  const lost = Sweeper.reveal(s, mine);
+  assert.equal(lost.status, "lost");
+  assert.equal(lost.exploded, mine);
+  assert.ok(lost.cells.every((c) => c.revealed));
+  assert.equal(Sweeper.reveal(lost, 0), lost);
+
+  // Flagging a safe sector too blocks the flag win, and flagged sectors are protected.
+  let t = Sweeper.reveal(Sweeper.newState(), 0, lcg(13));
+  const safeHidden = t.cells.findIndex((c) => !c.mine && !c.revealed);
+  if (t.status !== "won" && safeHidden >= 0) {
+    t = Sweeper.toggleFlag(t, safeHidden);
+    t.cells.forEach((c, i) => { if (c.mine) t = Sweeper.toggleFlag(t, i); });
+    assert.equal(t.status, "playing");
+    assert.equal(Sweeper.reveal(t, safeHidden), t);
+    t = Sweeper.toggleFlag(t, safeHidden);
+    assert.equal(t.status, "won");
+  }
+  // Flags before the first reveal are allowed and do not start the game.
+  let u = Sweeper.toggleFlag(Sweeper.newState(), 3);
+  assert.equal(u.cells[3].flagged, true);
+  assert.equal(u.status, "ready");
+});
+
+test("type racer: scoring, accuracy threshold and word flow", () => {
+  assert.equal(Racer.GOAL_WORDS, 8);
+  assert.equal(Racer.TIME_LIMIT_SECONDS, 45);
+  assert.equal(Racer.MIN_ACCURACY, 80);
+  const run = Racer.startRun(lcg(5));
+  assert.equal(run.words.length, 8);
+  assert.equal(new Set(run.words).size, 8);
+  assert.deepEqual(Racer.scoreInput("ABC", "", "AX"), { typed: 2, correct: 1 });
+  assert.deepEqual(Racer.scoreInput("ABC", "AX", "A"), { typed: 0, correct: 0 });
+
+  let cur = run;
+  let done = 0;
+  let finished = false;
+  for (const w of run.words) {
+    for (let i = 1; i <= w.length; i++) {
+      const res = Racer.applyInput(cur, w.slice(0, i).toLowerCase());
+      cur = res.run;
+      if (res.wordDone) done++;
+      finished = res.finished;
+    }
+  }
+  assert.equal(done, 8);
+  assert.ok(finished);
+  assert.equal(Racer.accuracyPct(cur), 100);
+  assert.ok(Racer.meetsAccuracy(cur));
+
+  assert.equal(Racer.accuracyPct({ typed: 0, correct: 0 }), 100);
+  assert.ok(Racer.meetsAccuracy({ typed: 5, correct: 4 }));
+  assert.ok(!Racer.meetsAccuracy({ typed: 10, correct: 7 }));
+  assert.equal(Racer.accuracyPct({ typed: 7, correct: 5 }), 71);
+
+  // A typo costs accuracy but backspacing is free, and the word still completes.
+  const start = Racer.startRun(() => 0.5);
+  const w = start.words[0];
+  let r1 = Racer.applyInput(start, "Z");
+  assert.equal(r1.run.typed, 1);
+  assert.equal(r1.run.correct, 0);
+  r1 = Racer.applyInput(r1.run, "");
+  assert.equal(r1.run.typed, 1);
+  assert.ok(Racer.applyInput(start, w.toLowerCase() + "xxx").wordDone);
+});
+
+test("the real HTTP 404 plumbing is untouched", () => {
+  const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const proxy = strip(readFileSync(join(root, "proxy.ts"), "utf8"));
+  assert.match(proxy, /NextResponse\.next\(/);
+  assert.doesNotMatch(proxy, /redirect|rewrite/);
+  const nf = strip(readFileSync(join(root, "app", "not-found.tsx"), "utf8"));
+  assert.match(nf, /headers\(\)/);
+  assert.match(nf, /AfterhoursTerminal/);
+  assert.doesNotMatch(nf, /redirect\(|permanentRedirect|notFound\(/);
+  // No catch-all route may exist: it would answer unknown URLs with 200.
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+      d.isDirectory() ? [d.name, ...walk(join(dir, d.name))] : [],
+    );
+  for (const name of walk(join(root, "app"))) assert.doesNotMatch(name, /^\[\[?\.\.\./, name);
 });

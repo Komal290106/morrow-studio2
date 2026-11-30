@@ -1,248 +1,229 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { GameProps } from "./game-props";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  MINES,
+  SIZE,
+  minesLeft,
+  newState,
+  reveal,
+  toggleFlag,
+  type Cell,
+  type SweeperState,
+} from "@/lib/disk-sweeper";
+import { GameFrame, type GameProps } from "./GameFrame";
 
-/**
- * DISK_SWEEPER.EXE — 6x6 grid, 5 corrupted sectors. Minesweeper-style:
- * reveal safe cells, flag suspects, first reveal is always safe.
- */
+const LOSE_LINES = [
+  "FATAL ERROR: SECTOR WAS NOT A SECTOR. IT WAS A MISTAKE.",
+  "ABORT, RETRY, FAIL? FAIL. (RETRY IS RIGHT THERE.)",
+  "THAT SECTOR HAD BEEN CORRUPT SINCE 1997. NOBODY TOLD YOU.",
+  "THE DISK SAYS OUCH. THE DISK IS FINE. TRY AGAIN.",
+  "GENERAL PROTECTION FAULT. THE KETTLE IS ALSO OFF.",
+  "DISK READ ERROR. IT WAS NOT YOUR FAULT. IT WAS A BIT YOUR FAULT.",
+];
 
-const SIZE = 6;
-const CORRUPTED = 5;
+const WIN_TEXT = [
+  "DISK SCAN COMPLETE.",
+  "",
+  "CORRUPTED SECTORS ISOLATED.",
+  "DATA INTEGRITY RESTORED.",
+  "",
+  "RECOVERY TASK 02: COMPLETE",
+];
 
-interface Cell {
-  corrupted: boolean;
-  revealed: boolean;
-  flagged: boolean;
-  adjacent: number;
-}
+type CellView = "hidden" | "flag" | "open" | "mine" | "boom" | "wrong";
 
-type Phase = "playing" | "won" | "lost";
-
-function emptyGrid(): Cell[] {
-  return Array.from({ length: SIZE * SIZE }, () => ({
-    corrupted: false,
-    revealed: false,
-    flagged: false,
-    adjacent: 0,
-  }));
-}
-
-function neighbours(index: number): number[] {
-  const row = Math.floor(index / SIZE);
-  const col = index % SIZE;
-  const out: number[] = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (dr === 0 && dc === 0) continue;
-      const r = row + dr;
-      const c = col + dc;
-      if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) out.push(r * SIZE + c);
-    }
+function viewOf(cell: Cell, index: number, state: SweeperState): CellView {
+  const over = state.status === "won" || state.status === "lost";
+  if (over) {
+    if (cell.mine) return state.exploded === index ? "boom" : "mine";
+    if (cell.flagged) return "wrong";
+    return "open";
   }
-  return out;
+  if (cell.flagged) return "flag";
+  return cell.revealed ? "open" : "hidden";
 }
 
-/** Places corruption avoiding `safe` and its neighbours, then counts adjacency. */
-function seedGrid(safe: number): Cell[] {
-  const grid = emptyGrid();
-  const banned = new Set([safe, ...neighbours(safe)]);
-  let placed = 0;
-  while (placed < CORRUPTED) {
-    const i = Math.floor(Math.random() * SIZE * SIZE);
-    if (grid[i].corrupted || banned.has(i)) continue;
-    grid[i].corrupted = true;
-    placed++;
+function glyph(cell: Cell, view: CellView): string {
+  switch (view) {
+    case "flag":
+      return "!";
+    case "mine":
+    case "boom":
+      return "*";
+    case "wrong":
+      return "x";
+    case "open":
+      return cell.adj > 0 ? String(cell.adj) : "";
+    default:
+      return "";
   }
-  for (let i = 0; i < grid.length; i++) {
-    grid[i].adjacent = neighbours(i).filter((n) => grid[n].corrupted).length;
-  }
-  return grid;
 }
 
-function revealCascade(grid: Cell[], start: number): Cell[] {
-  const next = grid.map((c) => ({ ...c }));
-  const stack = [start];
-  while (stack.length > 0) {
-    const i = stack.pop() as number;
-    const cell = next[i];
-    if (cell.revealed || cell.flagged) continue;
-    cell.revealed = true;
-    if (cell.adjacent === 0 && !cell.corrupted) {
-      for (const n of neighbours(i)) {
-        if (!next[n].revealed && !next[n].flagged) stack.push(n);
-      }
-    }
+function labelOf(cell: Cell, view: CellView, index: number): string {
+  const where = `Row ${Math.floor(index / SIZE) + 1}, column ${(index % SIZE) + 1}`;
+  switch (view) {
+    case "hidden":
+      return `${where}, unscanned`;
+    case "flag":
+      return `${where}, flagged as corrupted`;
+    case "mine":
+      return `${where}, corrupted sector${cell.flagged ? ", correctly flagged" : ""}`;
+    case "boom":
+      return `${where}, corrupted sector, the one you scanned`;
+    case "wrong":
+      return `${where}, wrongly flagged: this sector was safe`;
+    default:
+      return `${where}, safe, ${cell.adj} corrupted neighbours`;
   }
-  return next;
 }
 
-const COUNT_GLYPHS = ["·", "1", "2", "3", "4", "5", "6", "7", "8"];
-
-export function DiskSweeperGame({ onComplete }: GameProps) {
-  const [grid, setGrid] = useState<Cell[]>(emptyGrid);
-  const [phase, setPhase] = useState<Phase>("playing");
+export function DiskSweeperGame({ completed, onComplete, onExit }: GameProps) {
+  const [state, setState] = useState<SweeperState>(newState);
   const [flagMode, setFlagMode] = useState(false);
-  const [started, setStarted] = useState(false);
+  const [focusIndex, setFocusIndex] = useState(0);
+  const cellRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const flaggedCount = useMemo(
-    () => grid.filter((c) => c.flagged).length,
-    [grid],
-  );
-  const safeCells = SIZE * SIZE - CORRUPTED;
-  const revealedSafe = useMemo(
-    () => grid.filter((c) => c.revealed && !c.corrupted).length,
-    [grid],
-  );
+  const over = state.status === "won" || state.status === "lost";
 
-  const reset = useCallback(() => {
-    setGrid(emptyGrid());
-    setPhase("playing");
+  const apply = (next: SweeperState) => {
+    if (next === state) return;
+    setState(next);
+    if (next.status === "won" && state.status !== "won") onComplete();
+  };
+
+  const probe = (i: number) => apply(reveal(state, i));
+  const flag = (i: number) => apply(toggleFlag(state, i));
+
+  const restart = () => {
+    setState(newState());
     setFlagMode(false);
-    setStarted(false);
-  }, []);
+  };
 
-  const reveal = useCallback(
-    (index: number) => {
-      if (phase !== "playing") return;
-      const cell = grid[index];
-      if (cell.revealed) return;
+  const moveFocus = (i: number) => {
+    setFocusIndex(i);
+    cellRefs.current[i]?.focus();
+  };
 
-      // First reveal of a fresh board is always safe: seed around the pick.
-      let working = grid;
-      if (!started) {
-        working = seedGrid(index);
-        setStarted(true);
-      }
+  const onCellKey = (e: KeyboardEvent, i: number) => {
+    const row = Math.floor(i / SIZE);
+    const col = i % SIZE;
+    switch (e.key) {
+      case "ArrowUp":
+        e.preventDefault();
+        if (row > 0) moveFocus(i - SIZE);
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        if (row < SIZE - 1) moveFocus(i + SIZE);
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        if (col > 0) moveFocus(i - 1);
+        break;
+      case "ArrowRight":
+        e.preventDefault();
+        if (col < SIZE - 1) moveFocus(i + 1);
+        break;
+      case "f":
+      case "F":
+        e.preventDefault();
+        flag(i);
+        break;
+    }
+  };
 
-      if (cell.flagged) return;
+  const onContext = (e: MouseEvent, i: number) => {
+    e.preventDefault();
+    flag(i);
+  };
 
-      if (working[index].corrupted) {
-        setGrid(
-          working.map((c) =>
-            c.corrupted ? { ...c, revealed: true } : c,
-          ),
-        );
-        setPhase("lost");
-        return;
-      }
-
-      const next = revealCascade(working, index);
-      setGrid(next);
-      const revealedSafeAfter = next.filter(
-        (c) => c.revealed && !c.corrupted,
-      ).length;
-      if (revealedSafeAfter === safeCells) setPhase("won");
-    },
-    [phase, grid, started, safeCells],
-  );
-
-  const toggleFlag = useCallback(
-    (index: number) => {
-      if (phase !== "playing") return;
-      setGrid((prev) =>
-        prev.map((c, i) =>
-          i === index && !c.revealed ? { ...c, flagged: !c.flagged } : c,
-        ),
-      );
-    },
-    [phase],
-  );
-
-  const activate = useCallback(
-    (index: number) => {
-      if (flagMode) toggleFlag(index);
-      else reveal(index);
-    },
-    [flagMode, toggleFlag, reveal],
-  );
-
-  useEffect(() => {
-    if (phase === "won") onComplete();
-  }, [phase, onComplete]);
-
-  const status =
-    phase === "won"
-      ? "DISK SCAN COMPLETE. CORRUPTED SECTORS ISOLATED. DATA INTEGRITY RESTORED."
-      : phase === "lost"
-        ? "CORRUPTED SECTOR EXPOSED. SCAN FAILED. THE DISK REMAINS UNHARMED."
-        : `SAFE SECTORS READ ${revealedSafe}/${safeCells} · FLAGS ${flaggedCount}/${CORRUPTED}`;
+  let announce = "SCAN ANY SECTOR TO BEGIN. THE FIRST SCAN IS ALWAYS SAFE.";
+  if (state.status === "playing") {
+    announce = `${minesLeft(state.cells)} CORRUPTED SECTORS STILL UNFLAGGED.`;
+  } else if (state.status === "won") {
+    announce = WIN_TEXT.join(" ");
+  } else if (state.status === "lost") {
+    announce = LOSE_LINES[(state.exploded ?? 0) % LOSE_LINES.length];
+  }
 
   return (
-    <div className="game-body">
-      <p className="game-instructions">
-        This disk has {CORRUPTED} corrupted sectors among {SIZE * SIZE}. Reveal
-        every safe sector; a number tells you how many corrupted neighbours it
-        touches. Right-click (or the FLAG toggle) marks a suspect. Your first
-        reveal is always safe.
-      </p>
-
-      <p
-        className={`game-status${phase === "lost" ? " game-error" : ""}`}
-        role="status"
-        aria-live="polite"
-      >
-        {status}
-      </p>
-
-      <div className="ds-toolbar">
+    <GameFrame
+      exe="DISK_SWEEPER.EXE"
+      title="DISK SWEEPER"
+      taskNumber="02"
+      completed={completed}
+      objective={`Find the ${MINES} corrupted sectors. Scan every safe one, or flag exactly the corrupted ones. Do not scan a corrupted one.`}
+      progressLabel={`CORRUPTED SECTORS LEFT: ${String(Math.max(minesLeft(state.cells), 0)).padStart(2, "0")} · MODE: ${flagMode ? "FLAG" : "SCAN"}`}
+      announce={announce}
+      onRestart={restart}
+      onExit={onExit}
+    >
+      <div className="ah-sweep-tools">
         <button
           type="button"
-          className="ah-btn"
+          className="ah-key"
           aria-pressed={flagMode}
-          onClick={() => setFlagMode((f) => !f)}
+          onClick={() => setFlagMode((m) => !m)}
+          disabled={over}
         >
-          [ FLAG MODE: {flagMode ? "ON" : "OFF"} ]
+          {flagMode ? "[ FLAG MODE: ON ]" : "[ FLAG MODE: OFF ]"}
         </button>
-        <button type="button" className="ah-btn" onClick={reset}>
-          [ RESTART ]
-        </button>
+        <span className="ah-dim">
+          Right-click, or the F key, also flags. In FLAG mode a tap flags.
+        </span>
       </div>
 
-      <ul className="ds-grid" role="grid" aria-label="Disk sectors">
-        {grid.map((cell, i) => {
-          const label = cell.revealed
-            ? cell.corrupted
-              ? "Corrupted sector"
-              : `Safe sector, ${cell.adjacent} corrupted neighbours`
-            : cell.flagged
-              ? "Flagged sector"
-              : "Hidden sector";
+      <div
+        className="ah-sweep-grid"
+        role="group"
+        aria-label={`Disk surface, ${SIZE} by ${SIZE} sectors`}
+        style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}
+      >
+        {state.cells.map((cell, i) => {
+          const view = viewOf(cell, i, state);
           return (
-            <li key={i} role="gridcell">
-              <button
-                type="button"
-                className={`ds-cell${cell.revealed ? " is-open" : ""}${
-                  cell.corrupted && cell.revealed ? " is-corrupt" : ""
-                }${cell.flagged ? " is-flagged" : ""}`}
-                onClick={() => activate(i)}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  toggleFlag(i);
-                }}
-                aria-label={`Sector row ${Math.floor(i / SIZE) + 1} column ${(i % SIZE) + 1}: ${label}`}
-              >
-                {cell.revealed
-                  ? cell.corrupted
-                    ? "×"
-                    : COUNT_GLYPHS[cell.adjacent]
-                  : cell.flagged
-                    ? "⚑"
-                    : ""}
-              </button>
-            </li>
+            <button
+              key={i}
+              type="button"
+              ref={(el) => {
+                cellRefs.current[i] = el;
+              }}
+              className="ah-cell"
+              data-view={view}
+              data-adj={view === "open" ? cell.adj : undefined}
+              tabIndex={i === focusIndex ? 0 : -1}
+              aria-label={labelOf(cell, view, i)}
+              disabled={over}
+              onFocus={() => setFocusIndex(i)}
+              onClick={() => (flagMode ? flag(i) : probe(i))}
+              onContextMenu={(e) => onContext(e, i)}
+              onKeyDown={(e) => onCellKey(e, i)}
+            >
+              <span aria-hidden="true">{glyph(cell, view)}</span>
+            </button>
           );
         })}
-      </ul>
-
-      <div className="game-actions">
-        {phase !== "playing" && (
-          <button type="button" className="ah-btn" onClick={reset}>
-            [ NEW SCAN ]
-          </button>
-        )}
       </div>
-    </div>
+      <p className="ah-dim ah-legend2">! = flag · * = corrupted · x = wrong flag · digits = corrupted neighbours</p>
+
+      {state.status === "won" && (
+        <div className="ah-result ah-result--win" role="group" aria-label="Result">
+          {WIN_TEXT.map((line, i) => (
+            <p key={i}>{line === "" ? "\u00a0" : line}</p>
+          ))}
+        </div>
+      )}
+      {state.status === "lost" && (
+        <div className="ah-result ah-result--lose" role="group" aria-label="Result">
+          <p>{LOSE_LINES[(state.exploded ?? 0) % LOSE_LINES.length]}</p>
+          <p>
+            <button type="button" className="ah-key ah-key--hot" onClick={restart}>
+              [ RETRY ]
+            </button>
+          </p>
+        </div>
+      )}
+    </GameFrame>
   );
 }

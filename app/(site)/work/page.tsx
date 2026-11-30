@@ -64,6 +64,9 @@ export default function WorkPage() {
           <Link href="/contact" className="btn95 btn95--primary">
             START A PROJECT
           </Link>
+          <Link href="/" className="btn95">
+            BACK TO HOME
+          </Link>
         </div>
       </Window>
     </main>

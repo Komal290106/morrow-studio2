@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./extras.css";
 
 // Self-hosted (SIL Open Font License 1.1) so the build never depends on the
 // network. VT323 is the display / terminal face; Courier Prime is the

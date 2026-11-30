@@ -30,6 +30,9 @@ export default function JournalPage() {
       <Window title="C:\MORROW\JOURNAL\">
         <p className="eyebrow">Notes from the desk · 2 entries</p>
         <h1 className="page-title">Journal</h1>
+        <p className="lede">
+          Short notes on how we work, what we are making and what we forgot to finish.
+        </p>
 
         <ol className="entries">
           {ENTRIES.map((e) => (
@@ -57,6 +60,9 @@ export default function JournalPage() {
         <div className="btn-row">
           <Link href="/studio" className="btn95 btn95--primary">
             ABOUT THE STUDIO
+          </Link>
+          <Link href="/" className="btn95">
+            BACK TO HOME
           </Link>
         </div>
       </Window>

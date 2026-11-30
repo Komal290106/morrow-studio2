@@ -13,6 +13,9 @@ export default function StudioPage() {
       <Window title="C:\MORROW\STUDIO\HISTORY.TXT">
         <p className="eyebrow">About · a short history</p>
         <h1 className="page-title">Studio</h1>
+        <p className="lede">
+          Who we are, how long we have been at it, and why the website has a few loose ends.
+        </p>
 
         <div className="prose">
           <p>
@@ -48,6 +51,9 @@ export default function StudioPage() {
         <div className="btn-row">
           <Link href="/journal" className="btn95 btn95--primary">
             READ THE JOURNAL
+          </Link>
+          <Link href="/" className="btn95">
+            BACK TO HOME
           </Link>
         </div>
       </Window>

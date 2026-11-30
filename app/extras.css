@@ -1,0 +1,899 @@
+/* ==========================================================================
+   PHASE 7 ADDITIONS
+   Loaded after globals.css (see app/layout.tsx). Part 1: the recovery desk and
+   its games. Part 2: small additions for the studio pages.
+   ========================================================================== */
+
+/* ---------- Colour states: amber until the recovery is complete ---------- */
+.ah-chin-led {
+  background: var(--amber-phosphor);
+  box-shadow: 0 0 8px var(--amber-phosphor), inset 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.ah-monitor[data-restored="true"] .ah-chin-led {
+  background: var(--readable-green);
+  box-shadow: 0 0 8px var(--readable-green), inset 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.ah-monitor[data-restored="true"] .ah-titlebar,
+.ah-monitor[data-restored="true"] .ah-statusbar {
+  background: var(--readable-green);
+}
+
+/* The "CRT stabilises" moment: a short flicker that settles. No filters, so
+   the fixed help overlay is never affected. Reduced motion turns it off. */
+.ah-monitor[data-celebrating="true"] .ah-titlebar {
+  animation: ah-settle-bar 1.6s ease-out both;
+}
+
+.ah-monitor[data-celebrating="true"] .ah-desk {
+  animation: ah-settle 1.6s steps(1, end) both;
+}
+
+@keyframes ah-settle-bar {
+  0% {
+    background: var(--amber-phosphor);
+  }
+  60% {
+    background: var(--amber-phosphor);
+  }
+  100% {
+    background: var(--readable-green);
+  }
+}
+
+@keyframes ah-settle {
+  0% {
+    opacity: 0.35;
+  }
+  12% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.55;
+  }
+  34% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Overlay: fixed, so it is always in view on a tall screen ---------- */
+.ah-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.ah-dialog--help {
+  max-width: 44rem;
+}
+
+.ah-dialog--alert {
+  max-width: 30rem;
+  margin-top: 12vh;
+}
+
+.ah-deflist--stack > div {
+  grid-template-columns: 1fr;
+  padding: 0.35rem 0;
+}
+
+.ah-deflist--stack dd {
+  padding-left: 2ch;
+}
+
+.ah-warn {
+  border: 2px dashed var(--amber-phosphor);
+  padding: 0 0.75rem 0.5rem;
+}
+
+/* ---------- Pixel keys (the new buttons) ---------- */
+.ah-key {
+  font: inherit;
+  color: var(--amber-phosphor);
+  text-shadow: inherit;
+  background: transparent;
+  border: 2px solid var(--amber-phosphor);
+  box-shadow: 3px 3px 0 rgba(255, 207, 123, 0.25);
+  min-height: 44px;
+  padding: 0 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  max-width: 100%;
+  text-align: center;
+}
+
+.ah-key:hover:not(:disabled) {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+}
+
+.ah-key:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgba(255, 207, 123, 0.25);
+}
+
+.ah-key--hot {
+  color: var(--readable-green);
+  border-color: var(--readable-green);
+  box-shadow: 3px 3px 0 rgba(157, 255, 122, 0.22);
+}
+
+.ah-key--hot:hover:not(:disabled) {
+  background: var(--readable-green);
+}
+
+.ah-key--primary {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+}
+
+.ah-key--primary:hover:not(:disabled) {
+  background: var(--crt-charcoal);
+  color: var(--amber-phosphor);
+}
+
+.ah-key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ah-key[aria-pressed="true"] {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+}
+
+.ah-home--button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Boot screen ---------- */
+.ah-bootbox {
+  margin: 1.1rem 0 0;
+  max-width: 40rem;
+  border: 4px double var(--secondary-amber);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.ah-bootbox-title {
+  margin: 0;
+  padding: 0 0.6rem;
+  background: var(--secondary-amber);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+  letter-spacing: 0.1em;
+}
+
+.ah-kv {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.6rem;
+}
+
+.ah-kv > div {
+  display: grid;
+  grid-template-columns: minmax(10ch, 22ch) 1fr;
+  gap: 0 1.5ch;
+  padding: 0.05rem 0;
+}
+
+.ah-kv dt {
+  color: var(--secondary-amber);
+}
+
+.ah-kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .ah-kv > div {
+    grid-template-columns: 1fr;
+    padding: 0.15rem 0;
+  }
+}
+
+.ah-warning {
+  margin: 1.1rem 0 0;
+  max-width: 40rem;
+  line-height: 1.2;
+}
+
+.ah-warning-tag {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+  padding: 0 0.4ch;
+  margin-right: 0.5ch;
+}
+
+.ah-boot-actions {
+  margin: 1.3rem 0 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.ah-sealed {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Recovery desk ---------- */
+.ah-desk {
+  padding: clamp(1rem, 2.5vw, 1.6rem) var(--ah-pad) 0;
+}
+
+.ah-desk-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2rem, 1rem + 3.5vw, 3.4rem);
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 10px rgba(255, 190, 90, 0.5);
+}
+
+.ah-desk-head > p {
+  margin: 0.5rem 0 0;
+  max-width: 48rem;
+}
+
+.ah-desk-grid {
+  display: grid;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  margin-top: clamp(0.9rem, 2.5vw, 1.4rem);
+}
+
+@media (min-width: 900px) {
+  .ah-desk-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}
+
+.ah-progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.6rem 0.85rem 0;
+}
+
+.ah-progress-list li {
+  display: flex;
+  gap: 1ch;
+  padding: 0.1rem 0;
+}
+
+.ah-progress-mark {
+  flex: none;
+  white-space: pre;
+}
+
+.ah-progress-list li[data-done="true"] {
+  color: var(--readable-green);
+  text-shadow: 0 0 6px rgba(157, 255, 122, 0.4);
+}
+
+.ah-progress-state {
+  color: var(--secondary-amber);
+  text-shadow: none;
+}
+
+.ah-progress-list li[data-done="true"] .ah-progress-state {
+  color: var(--readable-green);
+}
+
+.ah-progress-count {
+  margin: 0.6rem 0.85rem 0;
+  letter-spacing: 0.06em;
+}
+
+.ah-meter {
+  margin: 0.2rem 0.85rem 0.7rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  color: var(--secondary-amber);
+}
+
+.ah-games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ah-game-row {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px dotted var(--secondary-amber);
+  padding: 0.5rem 0.85rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.ah-game-row:hover {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+}
+
+.ah-game-line {
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+}
+
+.ah-game-line .ah-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ah-game-line .ah-meta {
+  flex: none;
+  opacity: 0.8;
+}
+
+.ah-game-desc {
+  display: block;
+  margin-top: 0.15rem;
+  padding-left: 4ch;
+  color: var(--secondary-amber);
+  line-height: 1.1;
+}
+
+.ah-game-row:hover .ah-game-desc {
+  color: var(--crt-charcoal);
+}
+
+.ah-game-row[data-done="true"] .ah-name {
+  color: var(--readable-green);
+}
+
+.ah-game-row[data-done="true"]:hover .ah-name {
+  color: var(--crt-charcoal);
+}
+
+@media (max-width: 480px) {
+  .ah-game-line .ah-meta {
+    display: none;
+  }
+  .ah-game-desc {
+    padding-left: 0;
+  }
+}
+
+.ah-section-label {
+  margin: clamp(1.1rem, 3vw, 1.8rem) var(--ah-pad) 0;
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--secondary-amber);
+  border-bottom: 2px dotted var(--secondary-amber);
+}
+
+/* ---------- Exit panel ---------- */
+.ah-exit {
+  margin-top: clamp(0.9rem, 2.5vw, 1.4rem);
+}
+
+.ah-exit-body {
+  padding: 0.75rem 0.85rem 1rem;
+}
+
+.ah-exit-body p {
+  margin: 0 0 0.9rem;
+}
+
+.ah-exit-text {
+  color: var(--readable-green);
+  text-shadow: 0 0 6px rgba(157, 255, 122, 0.4);
+  max-width: 40rem;
+}
+
+.ah-exit[data-unlocked="true"] {
+  border-color: var(--readable-green);
+}
+
+.ah-exit[data-unlocked="true"] .ah-bar {
+  background: var(--readable-green);
+}
+
+.ah-restore {
+  background: var(--readable-green);
+  border-color: var(--readable-green);
+  box-shadow: 5px 5px 0 rgba(157, 255, 122, 0.3);
+}
+
+.ah-restore:hover {
+  background: var(--crt-charcoal);
+  color: var(--readable-green);
+}
+
+.ah-home--locked {
+  font-family: inherit;
+  background: transparent;
+  color: var(--secondary-amber);
+  border: 3px dashed var(--secondary-amber);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---------- Game chrome ---------- */
+.ah-game-wrap {
+  padding: clamp(1rem, 2.5vw, 1.6rem) var(--ah-pad) 0;
+}
+
+.ah-game .ah-bar--split {
+  flex-wrap: wrap;
+  column-gap: 1.5ch;
+}
+
+.ah-game .ah-bar--split > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ah-game-task {
+  flex: none;
+}
+
+.ah-monitor {
+  min-width: 0;
+}
+
+.ah-game-body {
+  padding: 0.75rem clamp(0.6rem, 2vw, 1rem) 1rem;
+}
+
+.ah-game-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 1rem + 2.6vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.ah-done-tag {
+  margin: 0.5rem 0 0;
+  color: var(--readable-green);
+  text-shadow: 0 0 6px rgba(157, 255, 122, 0.4);
+}
+
+.ah-objective {
+  margin: 0.6rem 0 0;
+  max-width: 44rem;
+  line-height: 1.15;
+}
+
+.ah-readout {
+  margin: 0.6rem 0;
+  padding: 0.2rem 0.6rem;
+  background: rgba(255, 207, 123, 0.1);
+  border-left: 4px solid var(--amber-phosphor);
+  overflow-wrap: anywhere;
+}
+
+.ah-announce {
+  margin: 0.8rem 0 0;
+  color: var(--secondary-amber);
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.ah-actions--game {
+  margin-top: 0.8rem;
+}
+
+.ah-game-hint {
+  margin: 0.4rem 0 0;
+}
+
+.ah-feedback {
+  margin: 0.4rem 0 0.9rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--secondary-amber);
+  overflow-wrap: anywhere;
+}
+
+.ah-feedback--ok {
+  border-color: var(--readable-green);
+  color: var(--readable-green);
+}
+
+.ah-feedback--error {
+  border-style: dashed;
+  border-color: var(--amber-phosphor);
+  background: rgba(255, 207, 123, 0.12);
+}
+
+.ah-result {
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 4px double var(--amber-phosphor);
+}
+
+.ah-result p {
+  margin: 0;
+}
+
+.ah-result p + p {
+  margin-top: 0.35rem;
+}
+
+.ah-result--win {
+  border-color: var(--readable-green);
+  color: var(--readable-green);
+  text-shadow: 0 0 6px rgba(157, 255, 122, 0.4);
+}
+
+/* ---------- Game 1: file sorter ---------- */
+.ah-sort {
+  display: grid;
+  gap: 0.5rem 1.25rem;
+}
+
+@media (min-width: 760px) {
+  .ah-sort {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.ah-sort-files,
+.ah-sort-folders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ah-sort-file,
+.ah-sort-folder {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--secondary-amber);
+  padding: 0.35rem 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.ah-sort-file {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ah-sort-file[data-dragging="true"] {
+  opacity: 0.45;
+}
+
+.ah-sort-file[data-selected="true"] {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+  border-color: var(--amber-phosphor);
+}
+
+.ah-sort-file[data-selected="true"] .ah-sort-meta {
+  color: var(--crt-charcoal);
+}
+
+.ah-sort-name {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ah-sort-meta,
+.ah-sort-inside {
+  display: block;
+  font-size: 0.85em;
+  color: var(--secondary-amber);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.ah-sort-inside {
+  margin-top: 0.15rem;
+  color: var(--readable-green);
+}
+
+.ah-sort-folder[data-armed="true"] {
+  border-style: dashed;
+  border-color: var(--amber-phosphor);
+}
+
+.ah-sort-folder:hover,
+.ah-sort-folder[data-hover="true"] {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+  border-style: solid;
+}
+
+.ah-sort-folder:hover .ah-sort-meta,
+.ah-sort-folder[data-hover="true"] .ah-sort-meta,
+.ah-sort-folder:hover .ah-sort-inside,
+.ah-sort-folder[data-hover="true"] .ah-sort-inside {
+  color: var(--crt-charcoal);
+}
+
+/* ---------- Game 2: disk sweeper ---------- */
+.ah-sweep-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0.2rem 0 0.7rem;
+}
+
+.ah-sweep-grid {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 24rem;
+  padding: 6px;
+  border: 4px double var(--secondary-amber);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.ah-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 40px;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--amber-phosphor);
+  text-shadow: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  /* Raised, bevelled sector. */
+  background: #3a372d;
+  border: 2px solid;
+  border-color: #8b8574 #1b1a15 #1b1a15 #8b8574;
+  touch-action: manipulation;
+}
+
+.ah-cell[data-view="open"],
+.ah-cell[data-view="mine"],
+.ah-cell[data-view="boom"],
+.ah-cell[data-view="wrong"] {
+  background: #14130f;
+  border-color: #2b291f;
+  cursor: default;
+}
+
+.ah-cell[data-view="flag"] {
+  background: var(--secondary-amber);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+}
+
+.ah-cell[data-view="mine"] {
+  color: var(--amber-phosphor);
+}
+
+.ah-cell[data-view="boom"] {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+  outline: 3px solid var(--crt-charcoal);
+  outline-offset: -6px;
+}
+
+.ah-cell[data-view="wrong"] {
+  color: var(--crt-charcoal);
+  background: var(--secondary-amber);
+  text-shadow: none;
+  text-decoration: line-through;
+}
+
+.ah-cell[data-adj="1"] {
+  color: var(--readable-green);
+}
+
+.ah-cell[data-adj="2"],
+.ah-cell[data-adj="3"] {
+  color: var(--amber-phosphor);
+}
+
+.ah-cell[data-adj="4"],
+.ah-cell[data-adj="5"],
+.ah-cell[data-adj="6"] {
+  color: #fff3d6;
+  text-decoration: underline;
+}
+
+.ah-cell:disabled {
+  opacity: 1;
+}
+
+.ah-cell:focus-visible {
+  outline: 3px dashed var(--readable-green);
+  outline-offset: -3px;
+}
+
+.ah-legend2 {
+  margin: 0.5rem 0 0;
+  font-size: 0.9em;
+}
+
+/* ---------- Game 3: type racer ---------- */
+.ah-racer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.75rem;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.ah-racer-stats p {
+  margin: 0;
+  letter-spacing: 0.06em;
+}
+
+.ah-racer-stats strong {
+  font-weight: 400;
+  font-size: 1.3em;
+  color: var(--readable-green);
+}
+
+.ah-racer-word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-height: 3.4rem;
+  align-items: center;
+  margin: 0.2rem 0 0.6rem;
+  padding: 0.3rem 0.6rem;
+  border: 4px double var(--secondary-amber);
+  background: rgba(0, 0, 0, 0.3);
+  font-size: clamp(2rem, 1rem + 4.5vw, 3.4rem);
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.ah-racer-word [data-state="ok"] {
+  color: var(--readable-green);
+  text-shadow: 0 0 8px rgba(157, 255, 122, 0.5);
+}
+
+.ah-racer-word [data-state="todo"] {
+  color: var(--secondary-amber);
+}
+
+.ah-racer-word [data-state="next"] {
+  color: var(--amber-phosphor);
+  border-bottom: 4px solid var(--amber-phosphor);
+  animation: ah-blink 1s steps(1, end) infinite;
+}
+
+.ah-racer-word [data-state="bad"] {
+  background: var(--amber-phosphor);
+  color: var(--crt-charcoal);
+  text-shadow: none;
+  text-decoration: line-through;
+}
+
+.ah-racer-label {
+  display: block;
+  margin: 0.2rem 0 0.2rem;
+  color: var(--secondary-amber);
+  letter-spacing: 0.1em;
+}
+
+.ah-racer-input {
+  display: block;
+  width: 100%;
+  flex: none;
+  padding: 0 0.6rem;
+  border: 3px double var(--amber-phosphor);
+  background: rgba(0, 0, 0, 0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ==========================================================================
+   Part 2: studio pages
+   ========================================================================== */
+.crumb {
+  margin: 0;
+  background: var(--paper-deep);
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.2rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+.crumb-inner {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0.45rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.crumb-inner a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.explore {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (min-width: 720px) {
+  .explore {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.explore a {
+  display: block;
+  padding: 0.6rem 0.8rem;
+  background: var(--paper-hi);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(26, 26, 22, 0.35);
+  text-decoration: none;
+  min-height: 44px;
+}
+
+.explore a:hover {
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+
+.explore strong {
+  display: block;
+  font-family: var(--font-vt323), monospace;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.explore span {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.home-explore,
+.home-aside {
+  grid-column: 1 / -1;
+}
+
+.aside-note {
+  margin: 0;
+}
